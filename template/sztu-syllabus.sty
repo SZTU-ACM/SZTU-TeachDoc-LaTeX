@@ -1,0 +1,1535 @@
+%% ============================================================================
+%% sztu-syllabus.sty — 深圳技术大学《课程教学大纲》LaTeX 模板宏包
+%% ----------------------------------------------------------------------------
+%% 职责：封装封面、课程基本信息、阅读材料、教学内容与课内实践、教学目标、
+%%       教学进度表、考核方式与达成度矩阵、毕业要求支撑关系等版式与渲染宏。
+%% 开源协议：MIT License (Copyright (c) 2026 SZTU-ACM)
+%% ============================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sztu-syllabus}[2026/12/31 SZTU Course Syllabus Template]
+
+\RequirePackage{iftex}
+\RequireXeTeX
+
+\RequirePackage{fontspec}
+\RequirePackage[UTF8,scheme=plain,fontset=none]{ctex}
+\RequirePackage[a4paper,
+                top=25.4mm,bottom=25.4mm,left=18.997mm,right=18.997mm,
+                headsep=4mm,footskip=10mm]{geometry}
+\RequirePackage{array,booktabs,multirow,tabularx,longtable,makecell,bigstrut}
+\RequirePackage{ulem}
+\RequirePackage{ragged2e}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{xstring}
+\RequirePackage{etoolbox}
+\RequirePackage{xparse}
+\RequirePackage{needspace}
+
+% 成品大纲 / 空白模板模式：成品模式隐藏占位提示文案
+\newif\ifSyllabusFinalDoc
+\SyllabusFinalDocfalse
+\newif\ifSyllabusZhSectionPrefix
+\SyllabusZhSectionPrefixfalse
+\newcommand{\EnableZhSectionPrefix}{\SyllabusZhSectionPrefixtrue}
+\newcommand{\DisableZhSectionPrefix}{\SyllabusZhSectionPrefixfalse}
+\newcommand{\SyllabusFinalMode}{\SyllabusFinalDoctrue}
+\newcommand{\SyllabusTemplateMode}{\SyllabusFinalDocfalse}
+
+% 跨平台字体自动加载：
+% 1. 优先使用 \sztuFontPathOverride 或同级 fonts/ 目录下的字体文件；
+% 2. 其次匹配系统字库（Windows 宋体/楷体/Times New Roman，macOS 宋体/楷体）；
+% 3. 缺省回退至 TeX Live 内置开源字库（FandolSong / FandolKai / TeX Gyre Termes）。
+\ifdef{\sztuFontPathOverride}{\edef\sztuFontPathExp{\sztuFontPathOverride}}{\edef\sztuFontPathExp{fonts/}}
+
+\defaultfontfeatures{Ligatures=TeX}
+\IfFileExists{\sztuFontPathExp times.ttf}{%
+  \setmainfont{times.ttf}[
+    Path=\sztuFontPathExp,
+    BoldFont={timesbd.ttf},
+    ItalicFont={timesi.ttf},
+    BoldItalicFont={timesbi.ttf},
+    BoldFeatures={Path=\sztuFontPathExp},
+    ItalicFeatures={Path=\sztuFontPathExp},
+    BoldItalicFeatures={Path=\sztuFontPathExp},
+  ]%
+}{%
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+  }{%
+    \IfFontExistsTF{TeX Gyre Termes}{%
+      \setmainfont{TeX Gyre Termes}%
+    }{%
+      \IfFontExistsTF{texgyretermes-regular.otf}{%
+        \setmainfont{texgyretermes-regular.otf}[
+          BoldFont={texgyretermes-bold.otf},
+          ItalicFont={texgyretermes-italic.otf},
+          BoldItalicFont={texgyretermes-bolditalic.otf},
+        ]%
+      }{%
+        \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{}%
+      }%
+    }%
+  }%
+}
+
+\IfFileExists{\sztuFontPathExp simsun.ttc}{%
+  \setCJKmainfont{simsun.ttc}[Path=\sztuFontPathExp, AutoFakeBold=2]%
+}{%
+  \IfFontExistsTF{SimSun}{%
+    \setCJKmainfont{SimSun}[AutoFakeBold=2]%
+  }{%
+    \IfFontExistsTF{Songti SC}{%
+      \setCJKmainfont{Songti SC}[AutoFakeBold=2]%
+    }{%
+      \IfFontExistsTF{STSong}{%
+        \setCJKmainfont{STSong}[AutoFakeBold=2]%
+      }{%
+        \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+      }%
+    }%
+  }%
+}
+
+\IfFileExists{\sztuFontPathExp simkai.ttf}{%
+  \setCJKfamilyfont{zhkai}{simkai.ttf}[Path=\sztuFontPathExp]%
+  \setCJKfamilyfont{zhkaibf}{simkai.ttf}[Path=\sztuFontPathExp, AutoFakeBold=2.5]%
+}{%
+  \IfFontExistsTF{KaiTi}{%
+    \setCJKfamilyfont{zhkai}{KaiTi}%
+    \setCJKfamilyfont{zhkaibf}{KaiTi}[AutoFakeBold=2.5]%
+  }{%
+    \IfFontExistsTF{Kaiti SC}{%
+      \setCJKfamilyfont{zhkai}{Kaiti SC}%
+      \setCJKfamilyfont{zhkaibf}{Kaiti SC}[AutoFakeBold=2.5]%
+    }{%
+      \IfFontExistsTF{STKaiti}{%
+        \setCJKfamilyfont{zhkai}{STKaiti}%
+        \setCJKfamilyfont{zhkaibf}{STKaiti}[AutoFakeBold=2.5]%
+      }{%
+        \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}%
+        \setCJKfamilyfont{zhkaibf}{FandolKai-Regular.otf}[AutoFakeBold=2.5]%
+      }%
+    }%
+  }%
+}
+
+\newcommand{\kaishu}{\CJKfamily{zhkai}}
+\newcommand{\kaishubf}{\CJKfamily{zhkaibf}\bfseries}
+\newcommand{\songtibf}{\bfseries}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+% Word 行距：w:spacing line=360（1.5 倍）× docGrid linePitch=312 twip（15.6pt）→ 23.4pt
+% 基准行距按 1.5 倍行网格计算（约 23.4pt），与标准文档版式一致
+\newlength{\SyllabusLinePitch}
+\setlength{\SyllabusLinePitch}{15.6pt}% 312 twip ÷ 20
+\newlength{\SyllabusBodyBaseline}
+\setlength{\SyllabusBodyBaseline}{\dimexpr 1.5\SyllabusLinePitch\relax}% ≈23.4pt
+\setlength{\baselineskip}{\SyllabusBodyBaseline}
+\setlength{\tabcolsep}{4pt}
+\setlength{\arrayrulewidth}{0.5pt}
+\renewcommand{\arraystretch}{1.0}
+\setlength{\extrarowheight}{3pt}
+\pagestyle{plain}
+\pagenumbering{arabic}
+
+% ====== 缩进（Word twip → 版式）======
+% 封面：标签左缘 / 下划线右缘 距页边相等（firstLine=1134 twip @ 18pt ≈ 3.17em，略取 3.2em）
+\newlength{\CoverBlockLeft}
+\newlength{\CoverBlockRight}
+\setlength{\CoverBlockLeft}{3.5em}
+\setlength{\CoverBlockRight}{3.5em}
+% 封面日期 w:firstLineChars=630 @ 18pt → 6.3em
+\newlength{\CoverDateIndent}
+\setlength{\CoverDateIndent}{6.6em}
+% 正文首行缩进 w:firstLine=480 @ 12pt → 2em
+\newcommand{\ParaIndent}{\setlength{\parindent}{2em}}
+\newcommand{\ParaNoIndent}{\setlength{\parindent}{0pt}}
+% 章节条目 w:left=480 @ 12pt → 整段左缩进 2em（非首行）
+\newcommand{\LeftIndent}{%
+  \setlength{\parindent}{0pt}%
+  \setlength{\leftskip}{2em}%
+}
+\newcommand{\LeftIndentOff}{\setlength{\leftskip}{0pt}}
+
+% ====== 字号 / 行距（OOXML w:sz 为半磅，w:line 为 1/240 磅）======
+% 封面标题：楷体加粗 26pt / 24pt
+\newcommand{\szCoverCN}{\fontsize{26}{34}\selectfont}
+\newcommand{\szCoverEN}{\fontsize{24}{32}\selectfont}
+% 封面字段行：标签 18pt 宋体 + 行距 exact 40pt（line=800）；填写 16pt 楷体
+\newcommand{\CoverParaStyle}{%
+  \fontsize{18}{40}\selectfont\baselineskip=40pt\relax
+}
+\newcommand{\CoverFillInner}[1]{{\kaishu\fontsize{16}{40}\selectfont #1}}
+\newcommand{\szSection}{\fontsize{14}{21}\selectfont}   % 节标题 sz=28，line=360 → 14×1.5
+\newcommand{\szBody}{\fontsize{12}{\SyllabusBodyBaseline}\selectfont}
+% 表格单元格：Word w:spacing line=360（×12pt → 18pt），非正文 linePitch 23.4pt
+\newlength{\sztu@TblCellBaseline}
+\setlength{\sztu@TblCellBaseline}{18pt}
+\newcommand{\szTableBody}{\fontsize{12}{\sztu@TblCellBaseline}\selectfont}
+\newcommand{\en}[1]{{\normalfont\szBody #1}}
+% 表格双语行距：同 Word 表格 line=360；中英之间 \sztu@TblGapZhEn
+\newlength{\sztu@TblCnLead}
+\newlength{\sztu@TblEnLead}
+\newlength{\sztu@TblEnWrapLead}
+\newlength{\sztu@TblGapZhZh}
+\newlength{\sztu@TblGapEnEn}
+\newlength{\sztu@TblGapZhEn}
+\setlength{\sztu@TblCnLead}{\sztu@TblCellBaseline}
+\setlength{\sztu@TblEnLead}{\sztu@TblCellBaseline}
+\setlength{\sztu@TblEnWrapLead}{\sztu@TblCellBaseline}
+\setlength{\sztu@TblGapZhZh}{0pt}
+\setlength{\sztu@TblGapEnEn}{0pt}
+\setlength{\sztu@TblGapZhEn}{2pt}
+\newcommand{\sztu@TblCnFont}{\fontsize{12}{\sztu@TblCnLead}\selectfont}
+\newcommand{\sztu@TblEnFont}{\normalfont\fontsize{12}{\sztu@TblEnLead}\selectfont}
+\newcommand{\sztu@TblFontSetup}{%
+  \baselineskip=\sztu@TblCnLead\relax
+  \lineskip=\z@\relax
+}
+% 英文段：仅控制英文自身折行后的行距（不影响 \sztu@TblGapZhEn）
+\newcommand{\sztu@TblEnPara}[1]{%
+  \begingroup
+  \sztu@TblEnFont
+  \baselineskip=\sztu@TblEnWrapLead\lineskip=\z@\parskip=\z@
+  #1\par
+  \endgroup
+}
+% 表格双语：在 m/p 列 @startpbox 内直接段落排版，保留自动折行
+\newcommand{\sztu@BilingualPair}[2]{%
+  \begingroup
+  \sztu@TblFontSetup
+  {\sztu@TblCnFont #1\par}%
+  \ifstrempty{#2}{}{%
+    \vspace{\sztu@TblGapZhEn}%
+    \sztu@TblEnPara{#2}%
+  }%
+  \endgroup
+}
+% 表头双语：宋体加粗 + 英文加粗；配合列前置 \CenterCell 实现垂直居中
+\newcommand{\sztu@TblHeadPair}[2]{%
+  \begingroup
+  \sztu@TblFontSetup
+  {\songtibf\sztu@TblCnFont #1\par}%
+  \vspace{\sztu@TblGapZhEn}%
+  \begingroup\normalfont\bfseries
+  \sztu@TblEnFont
+  \baselineskip=\sztu@TblEnWrapLead\lineskip=\z@\parskip=\z@
+  #2\par
+  \endgroup
+  \endgroup
+}
+\newcommand{\sztu@BilingualStack}[2]{\sztu@BilingualPair{#1}{#2}}
+\newcommand{\sztu@BilingualWrap}[2]{\sztu@BilingualPair{#1}{#2}}
+% 全表通用：Word tblCellMar top/bottom=0 → 不加 extrarowheight
+\newcommand{\sztu@TablePreamble}{%
+  \sztu@TblFontSetup
+  \renewcommand{\arraystretch}{1}%
+  \setlength{\extrarowheight}{0pt}%
+}
+\newcommand{\CenterCell}{}% m 列已垂直居中；列前置保留此钩子
+\newcommand{\OS}{}% 数据行勿用非对称 strut，以免破坏 m 列垂直居中
+\newcolumntype{S}[1]{>{\CenterCell\centering\arraybackslash\szTableBody}m{#1}}
+\newcommand{\szMatrixBody}{\fontsize{10.5}{15.5}\selectfont}
+\newcolumntype{L}[1]{>{\CenterCell\raggedright\emergencystretch=1.5em\arraybackslash\szTableBody}m{#1}}
+\newcolumntype{U}[1]{>{\CenterCell\centering\arraybackslash\szTableBody}m{#1}}
+\newcolumntype{V}[1]{>{\CenterCell\raggedright\emergencystretch=1.5em\arraybackslash\szTableBody}m{#1}}
+\newcolumntype{P}[1]{>{\CenterCell\centering\arraybackslash\szTableBody}m{#1}}
+\newcolumntype{M}[1]{>{\CenterCell\centering\arraybackslash\szMatrixBody}m{#1}}
+\newcolumntype{N}[1]{>{\CenterCell\raggedright\emergencystretch=1.5em\arraybackslash\szMatrixBody}m{#1}}
+% 正文区：模板级首行缩进 2 字（w:firstLine=480）；标签/同行字段另用 \SyllabusParaNoIndent
+\newcommand{\SyllabusBodySet}{%
+  \normalfont\szBody\parindent=2em\parskip=0pt\emergencystretch=2em
+  \brokenpenalty=10000\baselineskip=\SyllabusBodyBaseline\lineskip=0pt\relax
+}
+\newcommand{\SyllabusParaNoIndent}{%
+  \parindent=0pt\everypar{\sztu@noparindent}%
+}
+\def\sztu@noparindent{\everypar{}\szBody}%
+\newcommand{\SyllabusBodyLead}{\SyllabusBodySet\null\par}% 封面后空一行（Word p17）
+\newcommand{\SyllabusRemarkPara}[1]{{%
+  \SyllabusBodySet #1\par}}
+
+
+% 节标题 / 段标题与表格、正文块之间的垂直间距
+\newcommand{\SyllabusTableLead}{%
+  \par\vspace{0.5\baselineskip}%
+  \noindent
+}
+\newcommand{\SyllabusTableTrail}{%
+  \par\vspace{0.5\baselineskip}%
+}
+\newcommand{\SyllabusSubSectionLead}{%
+  \par\vspace{0.5\baselineskip}%
+}
+
+% 正文章节：自动编号 一、二、三、……（仅 \SyllabusSection，子节不编号）
+\newcounter{sztu@chapter}
+\newcommand{\sztu@zhchapter}{%
+  \ifcase\value{sztu@chapter}\or
+  一\or 二\or 三\or 四\or 五\or 六\or 七\or 八\or 九\or 十\fi
+}
+\newcommand{\SyllabusSection}[2]{%
+  \par\Needspace*{5\baselineskip}%
+  \vspace{1\baselineskip}%
+  \refstepcounter{sztu@chapter}%
+  \begingroup
+  \SyllabusBodySet\SyllabusParaNoIndent\raggedright\interlinepenalty=10000
+  \noindent{\songtibf\szSection \ifSyllabusZhSectionPrefix\sztu@zhchapter、\,\fi #1(\Roman{sztu@chapter} #2)\par}%
+  \endgroup
+  \nopagebreak
+  \SyllabusSubSectionLead
+  \nopagebreak
+}
+\newcommand{\SyllabusSubSection}[1]{%
+  \par\Needspace*{6.5\baselineskip}%
+  \vspace{0.4\baselineskip}%
+  {\SyllabusBodySet\SyllabusParaNoIndent\raggedright\interlinepenalty=10000
+  \noindent{\songtibf\szSection #1\par}}%
+  \nopagebreak
+  \SyllabusSubSectionLead
+  \nopagebreak
+}
+
+% ----- 封面版式 -----
+% 模板固定：校名、字段标签 18pt 无下划线；批准行中的“（教学副院长）”；日期后缀文案
+% 教师填写：冒号后 16pt 区域——空白为下划线空格，已填则文字+尾部留白同在一条下划线上
+% 日期数字无下划线（模板为“年  月  日制(修)订”）
+% 标签：18pt 宋体；填写区宽度 = 行宽 - 左缩进 - 右缩进 - 标签宽（各字段下划线右端对齐）
+\newcommand{\CoverLabel}[1]{#1}
+\newcommand{\CoverFillBox}[2]{%
+  \CoverFillInner{\uline{\hbox to \dimexpr#1\relax{%
+    \hfil
+    \ifstrempty{#2}{}{#2}%
+  }}}%
+}
+\newcommand{\CoverFieldLine}[3]{%
+  {\CoverParaStyle
+  \noindent\hspace{\CoverBlockLeft}%
+  \settowidth{\@tempdima}{#1(#2):}%
+  \CoverLabel{#1(#2):}%
+  \@tempdimc=\dimexpr\linewidth-\CoverBlockLeft-\CoverBlockRight-\@tempdima\relax
+  \CoverFillBox{\@tempdimc}{#3}\par}%
+}
+\newcommand{\CoverFieldApproval}{%
+  {\CoverParaStyle
+  \noindent\hspace{\CoverBlockLeft}%
+  \settowidth{\@tempdima}{批准人(Approval):}%
+  \CoverLabel{批准人(Approval):}%
+  \@tempdimc=\dimexpr\linewidth-\CoverBlockLeft-\CoverBlockRight-\@tempdima\relax
+  \CoverFillBox{\@tempdimc}{%
+    \ifdefempty{\MetaApproval}{%
+      \ifSyllabusFinalDoc\else（教学副院长）\fi
+    }{\MetaApproval}%
+  }\par}%
+}
+\newcommand{\CoverDateSlot}[1]{%
+  \ifstrempty{#1}{\hspace{2em}}{#1}%
+}
+\newcommand{\RenderCoverDate}{%
+  {\CoverParaStyle
+  \noindent\hspace{\CoverDateIndent}%
+  \CoverDateSlot{\MetaDraftYear}年%
+  \CoverDateSlot{\MetaDraftMonth}月%
+  \CoverDateSlot{\MetaDraftDay}日制(修)订(Draft Date)\par}%
+}
+
+% ====== 元数据 ======
+\newcommand{\MetaCourseCode}{}\newcommand{\MetaCourseName}{}
+\newcommand{\MetaUnit}{}\newcommand{\MetaDraft}{}
+\newcommand{\MetaReview}{}\newcommand{\MetaApproval}{}
+\newcommand{\MetaDraftYear}{}\newcommand{\MetaDraftMonth}{}\newcommand{\MetaDraftDay}{}
+\newcommand{\SetCourseCode}[1]{\renewcommand{\MetaCourseCode}{#1}}
+\newcommand{\SetCourseName}[1]{\renewcommand{\MetaCourseName}{#1}}
+\newcommand{\SetUnit}[1]{\renewcommand{\MetaUnit}{#1}}
+\newcommand{\SetDraft}[1]{\renewcommand{\MetaDraft}{#1}}
+\newcommand{\SetReview}[1]{\renewcommand{\MetaReview}{#1}}
+\newcommand{\SetApproval}[1]{\renewcommand{\MetaApproval}{#1}}
+\newcommand{\SetDraftDate}[3]{%
+  \renewcommand{\MetaDraftYear}{#1}%
+  \renewcommand{\MetaDraftMonth}{#2}%
+  \renewcommand{\MetaDraftDay}{#3}%
+}
+
+\newcommand{\MetaCourseNameBI}{}\newcommand{\MetaCourseNameEN}{}
+\newcommand{\MetaTotalCredits}{}\newcommand{\MetaCredits}{}\newcommand{\MetaCreditsDetail}{}
+\newcommand{\MetaCreditHours}{}\newcommand{\MetaPracticeHours}{}\newcommand{\MetaCreditHoursDetail}{}
+\newcommand{\MetaNature}{}\newcommand{\MetaCourseType}{}\newcommand{\MetaStudents}{}
+\newcommand{\SetCourseType}[1]{\renewcommand{\MetaCourseType}{#1}}
+\newcommand{\MetaPrerequisite}{}%
+\newcommand{\MetaIntroductionCN}{}\newcommand{\MetaIntroductionEN}{}%
+\newcommand{\MetaGoalCN}{}\newcommand{\MetaGoalEN}{}%
+\newcommand{\MetaGoalTitle}{课程总目标}
+\newcommand{\SetGoalTitle}[1]{\renewcommand{\MetaGoalTitle}{#1}}
+\newcommand{\SetCourseNameBI}[1]{\renewcommand{\MetaCourseNameBI}{#1}}
+\newcommand{\SetCourseNameEN}[1]{\renewcommand{\MetaCourseNameEN}{#1}}
+\newcommand{\SetTotalCredits}[1]{\renewcommand{\MetaTotalCredits}{#1}}
+\newcommand{\SetCredits}[1]{\renewcommand{\MetaCredits}{#1}}
+\newcommand{\SetCreditsDetail}[1]{\renewcommand{\MetaCreditsDetail}{#1}}
+\newcommand{\SetCreditHours}[1]{\renewcommand{\MetaCreditHours}{#1}}
+\newcommand{\SetPracticeHours}[1]{\renewcommand{\MetaPracticeHours}{#1}}
+\newcommand{\SetCreditHoursDetail}[1]{\renewcommand{\MetaCreditHoursDetail}{#1}}
+\newcommand{\SetNature}[1]{\renewcommand{\MetaNature}{#1}}
+\newcommand{\SetStudents}[1]{\renewcommand{\MetaStudents}{#1}}
+\newcommand{\SetPrerequisite}[1]{\renewcommand{\MetaPrerequisite}{#1}}
+\newcommand{\SetIntroduction}[2]{%
+  \renewcommand{\MetaIntroductionCN}{#1}%
+  \renewcommand{\MetaIntroductionEN}{#2}%
+}
+\newcommand{\MetaIdeologyGoalCN}{}\newcommand{\MetaIdeologyGoalEN}{}%
+\newcommand{\SetIdeologyGoal}[2]{\renewcommand{\MetaIdeologyGoalCN}{#1}\renewcommand{\MetaIdeologyGoalEN}{#2}}
+\newcommand{\SetGoal}[2]{%
+  \renewcommand{\MetaGoalCN}{#1}%
+  \renewcommand{\MetaGoalEN}{#2}%
+}
+
+% 基本信息版式（Word 两种段落）：
+%   BIInline     — 标签与值同一行（课程性质、学分、学时…）
+%   BILabelBlock — 标签独占一行；正文在下一行起（课程名称、简介、目标、推荐教材）
+\newlength{\BICreditLabelW}
+\newcommand{\BILabelInline}[1]{%
+  {\SyllabusBodySet\SyllabusParaNoIndent\noindent{\songtibf\szBody #1}}}
+\newcommand{\BILabelBlock}[1]{%
+  {\SyllabusBodySet\SyllabusParaNoIndent\noindent{\songtibf\szBody #1\par}}}
+% 课程名称等：标签下正文行，顶格无首行缩进（Word p20–21）
+\newcommand{\BIValue}[1]{%
+  {\SyllabusBodySet\SyllabusParaNoIndent
+  \ifstrempty{#1}{}{\noindent\szBody #1\par}}%
+}
+% 简介/目标/实践正文：继承模板级 \parindent=2em（中英文各一段）
+\newcommand{\BIBodyParaCNEN}[2]{%
+  {\SyllabusBodySet
+  \sztu@bibody@cn{#1}%
+  \ifstrempty{#2}{}{\sztu@bibody@en{#2}}}%
+}
+\newcommand{\BIBodyPara}[1]{%
+  {\SyllabusBodySet\sztu@bibody@cn{#1}}%
+}
+\newcommand{\sztu@bibody@cn}[1]{\ifstrempty{#1}{}{\szBody #1\par}}
+\newcommand{\sztu@bibody@en}[1]{\ifstrempty{#1}{}{\en{#1}\par}}
+\newcommand{\BIInline}[2]{%
+  {\SyllabusBodySet\SyllabusParaNoIndent\noindent{\songtibf\szBody #1}{\szBody #2\par}}%
+}
+\newcommand{\BIBlockBodyCNEN}[3]{\BILabelBlock{#1}\BIBodyParaCNEN{#2}{#3}}
+\newcommand{\BISubEN}[1]{%
+  {\SyllabusBodySet\SyllabusParaNoIndent
+  \noindent\leftskip=\BICreditLabelW \en{#1}\par
+  \leftskip=0pt}%
+}
+\newcommand{\BILineCredits}[2]{%
+  \settowidth{\BICreditLabelW}{\songtibf\szBody 学分(Credit(s))：}%
+  \BIInline{学分(Credit(s))：}{#1}#2%
+}
+
+\newcommand{\@SyllabusRefs}{}
+\newcounter{sztu@ref}
+\newcommand{\ClearReferences}{%
+  \setcounter{sztu@ref}{0}%
+  \gdef\@SyllabusRefs{}%
+}
+\newcommand{\sztu@addrefentry}[2]{%
+  {\SyllabusBodySet
+  \ifnum\value{sztu@ref}>1\relax [#1]\szBody\ #2\par
+  \else\szBody #2\par\fi}%
+}
+\newcommand{\AddReference}[1]{%
+  \stepcounter{sztu@ref}%
+  \protected@edef\@tempa{%
+    \noexpand\sztu@addrefentry{\number\value{sztu@ref}}{#1}}%
+  \expandafter\g@addto@macro\expandafter\@SyllabusRefs\expandafter{\@tempa}%
+}
+% 教学内容/目标条目：分号分隔，多条自动（1）（2）…，单条不加（1）序号，左缩进 2em
+\newcounter{sztu@item}
+\newcounter{sztu@itemtotal}
+\newcommand{\sztu@ItemList}[1]{%
+  \setcounter{sztu@itemtotal}{0}%
+  \sztu@countloop#1；\relax
+  \setcounter{sztu@item}{0}%
+  \LeftIndent
+  \sztu@itemloop#1；\relax
+  \LeftIndentOff
+}
+\newcommand{\sztu@countline}[1]{%
+  \ifstrempty{#1}{}{\stepcounter{sztu@itemtotal}}%
+}
+\def\sztu@countloop#1；#2\relax{%
+  \sztu@countline{#1}%
+  \ifx\relax#2\relax\else\expandafter\sztu@countloop#2\relax\fi
+}
+\newcommand{\sztu@itemline}[1]{%
+  \ifstrempty{#1}{}{%
+    \stepcounter{sztu@item}%
+    \ifnum\value{sztu@itemtotal}>1\relax
+      \ifnum\value{sztu@item}<\value{sztu@itemtotal}\relax
+        \noindent（\arabic{sztu@item}）\szBody #1；\par
+      \else
+        \noindent（\arabic{sztu@item}）\szBody #1\par
+      \fi
+    \else
+      \noindent\szBody #1\par
+    \fi
+  }%
+}
+\def\sztu@itemloop#1；#2\relax{%
+  \sztu@itemline{#1}%
+  \ifx\relax#2\relax\else\expandafter\sztu@itemloop#2\relax\fi
+}
+% 正文中调用（勿在 .tex 里直接使用带 @ 的内部命令）
+\newcommand{\SyllabusItemList}[1]{\sztu@ItemList{#1}}
+\newcommand{\SyllabusPracticeHeading}[1]{%
+  \par\Needspace*{3.5\baselineskip}%
+  {\SyllabusBodySet\SyllabusParaNoIndent\raggedright\interlinepenalty=10000
+  \noindent{\songtibf\szBody #1\par}}%
+  \nopagebreak
+  \SyllabusSubSectionLead
+  \nopagebreak
+}
+\newcommand{\SyllabusProjectHeading}[1]{%
+  \par\Needspace*{4\baselineskip}%
+  {\SyllabusBodySet\SyllabusParaNoIndent\raggedright\interlinepenalty=10000
+  \noindent{\songtibf\szBody #1\par}}%
+  \nopagebreak
+  \par\vspace{0.25\baselineskip}%
+  \nopagebreak
+}
+\newcommand{\SyllabusLabelHeading}[1]{%
+  \par\Needspace*{2.5\baselineskip}%
+  {\SyllabusBodySet\SyllabusParaNoIndent\interlinepenalty=10000\noindent{\songtibf\szBody #1\par}}%
+  \nopagebreak
+}
+
+% 实验项目表（页宽）
+\newlength{\ExpSum}\newlength{\ExpA}\newlength{\ExpB}\newlength{\ExpC}
+\newlength{\ExpD}\newlength{\ExpE}\newlength{\ExpF}\newlength{\ExpG}\newlength{\ExpH}
+\newcommand{\sztu@setexpcols}{%
+  \setlength{\ExpSum}{\dimexpr\linewidth-16\tabcolsep-9\arrayrulewidth\relax}%
+  \setlength{\ExpA}{\dimexpr 0.105\ExpSum\relax}%
+  \setlength{\ExpB}{\dimexpr 0.235\ExpSum\relax}%
+  \setlength{\ExpC}{\dimexpr 0.085\ExpSum\relax}%
+  \setlength{\ExpD}{\dimexpr 0.100\ExpSum\relax}%
+  \setlength{\ExpE}{\dimexpr 0.085\ExpSum\relax}%
+  \setlength{\ExpF}{\dimexpr 0.085\ExpSum\relax}%
+  \setlength{\ExpG}{\dimexpr 0.115\ExpSum\relax}%
+  \setlength{\ExpH}{\dimexpr\ExpSum-\ExpA-\ExpB-\ExpC-\ExpD-\ExpE-\ExpF-\ExpG\relax}%
+}
+\newcommand{\sztu@ExpHead}[2]{%
+  \begingroup
+  \baselineskip=14.5pt\lineskip=\z@\parskip=\z@
+  {\songtibf\fontsize{10.5}{14.5}\selectfont #1\par}%
+  \vspace{1.5pt}%
+  {\normalfont\bfseries\fontsize{10.5}{14.5}\selectfont #2\par}%
+  \endgroup
+}
+\newenvironment{SyllabusExperimentTable}{%
+  \SyllabusTableLead
+  \begingroup\sztu@TablePreamble
+  \setlength{\tabcolsep}{3pt}%
+  \sztu@setexpcols
+  \noindent
+  \begin{tabular}{|S{\ExpA}|L{\ExpB}|S{\ExpC}|S{\ExpD}|S{\ExpE}|S{\ExpF}|S{\ExpG}|L{\ExpH}|}%
+  \hline
+  \sztu@ExpHead{实验项目\par 编号}{No.} & \sztu@ExpHead{实验项目名称}{Project Name} &
+  \sztu@ExpHead{实验\par 类型}{Type} & \sztu@ExpHead{实验\par 性质}{Required} &
+  \sztu@ExpHead{实验\par 学时}{Hours} & \sztu@ExpHead{每组\par 人数}{Group\par Size} &
+  \sztu@ExpHead{首次开出\par 年月}{First\par Offered} & \sztu@ExpHead{备注}{Note} \\ \hline
+}{%
+  \end{tabular}\par
+  \endgroup
+  \SyllabusTableTrail
+}
+
+\newcommand{\@SyllabusChapters}{}
+\newcommand{\sztu@CnDigit}[1]{%
+  \ifcase#1\or 一\or 二\or 三\or 四\or 五\or 六\or 七\or 八\or 九\or 十\or 十一\or 十二\or 十三\or 十四\or 十五\or 十六\fi
+}
+\newcommand{\sztu@InClassChapterTitle}[2]{第\sztu@CnDigit{#1}章：#2}
+% 每章可选扩展项：在 \AddInClassChapter 之前调用 \SetChapterFocus / \SetChapterMethod / \SetChapterIdeology，用后自动清空
+\newcommand{\sztu@ChFocus}{}
+\newcommand{\sztu@ChMethod}{}
+\newcommand{\sztu@ChIdeology}{}
+\newcommand{\SetChapterFocus}[1]{\gdef\sztu@ChFocus{#1}}
+\newcommand{\SetChapterMethod}[1]{\gdef\sztu@ChMethod{#1}}
+\newcommand{\SetChapterIdeology}[1]{\gdef\sztu@ChIdeology{#1}}
+\newcommand{\AddInClassChapter}[5]{%
+  \edef\sztu@tmpchcall{%
+    \noexpand\sztu@AddInClassChapter
+      {\expandonce{\sztu@ChFocus}}%
+      {\expandonce{\sztu@ChMethod}}%
+      {\expandonce{\sztu@ChIdeology}}%
+  }%
+  \sztu@tmpchcall{#1}{#2}{#3}{#4}{#5}%
+  \gdef\sztu@ChFocus{}%
+  \gdef\sztu@ChMethod{}%
+  \gdef\sztu@ChIdeology{}%
+}
+\newcommand{\sztu@AddInClassChapter}[8]{%
+  \g@addto@macro\@SyllabusChapters{%
+    \par\Needspace*{4\baselineskip}%
+    {\SyllabusBodySet\SyllabusParaNoIndent\raggedright\interlinepenalty=10000
+    \noindent{\songtibf\szBody #4.\ \sztu@InClassChapterTitle{#4}{#5}\ (#6)\par}}%
+    \nopagebreak
+    {\SyllabusBodySet\SyllabusParaNoIndent
+    \noindent{\songtibf\szBody 教学内容(Content)：\par}}%
+    \nopagebreak
+    \sztu@ItemList{#7}%
+    \ifstrempty{#1}{}{%
+      \LeftIndent
+      {\SyllabusBodySet\SyllabusParaNoIndent
+      \noindent{\songtibf\szBody 教学重点与难点：}#1\par}%
+      \LeftIndentOff}%
+    \ifstrempty{#2}{}{%
+      \LeftIndent
+      {\SyllabusBodySet\SyllabusParaNoIndent
+      \noindent{\songtibf\szBody 教学方法与信息技术应用：}#2\par}%
+      \LeftIndentOff}%
+    \par\Needspace*{3.5\baselineskip}%
+    {\SyllabusBodySet\SyllabusParaNoIndent
+    \noindent{\songtibf\szBody 学习目标(Objective)：\par}}%
+    \nopagebreak
+    #8%
+    \ifstrempty{#3}{}{%
+      \par\Needspace*{3\baselineskip}%
+      {\SyllabusBodySet\SyllabusParaNoIndent\raggedright\interlinepenalty=10000
+      \noindent{\songtibf\szBody 课程思政教学内容(Content of Ideological and Political Education)：\par}}%
+      \nopagebreak
+      {\SyllabusBodySet #3\par}}%
+  }%
+}
+\newcommand{\ClearInClassChapters}{\gdef\@SyllabusChapters{}}
+\newcommand{\ObjectiveBlock}[2]{%
+  \par\Needspace*{2.5\baselineskip}%
+  {\SyllabusBodySet\SyllabusParaNoIndent
+  \noindent{\songtibf\szBody 【#1】\par}}%
+  \nopagebreak
+  \sztu@ItemList{#2}%
+}
+\newcommand{\ObjMaster}[1]{\ObjectiveBlock{掌握 To Master}{#1}}
+\newcommand{\ObjComprehend}[1]{\ObjectiveBlock{理解 To Comprehend}{#1}}
+\newcommand{\ObjKnow}[1]{\ObjectiveBlock{了解 To Know About}{#1}}
+
+\newcommand{\MetaInClassTeaching}{}\newcommand{\MetaInClassPractice}{}\newcommand{\MetaOffClassPractice}{}
+\newcommand{\MetaInClassPracticeDetail}{}\newcommand{\MetaOffClassPracticeDetail}{}
+\newcommand{\SetInClassTeaching}[1]{\renewcommand{\MetaInClassTeaching}{#1}}
+\newcommand{\SetInClassPractice}[1]{\renewcommand{\MetaInClassPractice}{#1}}
+\newcommand{\SetOffClassPractice}[1]{\renewcommand{\MetaOffClassPractice}{#1}}
+\newcommand{\SetInClassPracticeDetail}[1]{\renewcommand{\MetaInClassPracticeDetail}{#1}}
+\newcommand{\SetOffClassPracticeDetail}[1]{\renewcommand{\MetaOffClassPracticeDetail}{#1}}
+
+\newcounter{sztu@schedulecols}
+\setcounter{sztu@schedulecols}{5}
+\newif\ifSyllabusScheduleIdeology
+\SyllabusScheduleIdeologytrue
+% 教学进度表“课程思政融入点”列：true/false/on/off（关闭时整列不输出，非留空）
+\newcommand{\SetScheduleIdeologyColumn}[1]{%
+  \IfStrEq{#1}{true}{\SyllabusScheduleIdeologytrue}{%
+    \IfStrEq{#1}{false}{\SyllabusScheduleIdeologyfalse}{%
+      \IfStrEq{#1}{on}{\SyllabusScheduleIdeologytrue}{%
+        \IfStrEq{#1}{off}{\SyllabusScheduleIdeologyfalse}{%
+          \PackageWarning{sztu-syllabus}{SetScheduleIdeologyColumn: use true/false/on/off; off hides the column entirely}%
+        }%
+      }%
+    }%
+  }%
+}
+\newcommand{\DisableScheduleIdeologyColumn}{\SyllabusScheduleIdeologyfalse}
+\newcommand{\EnableScheduleIdeologyColumn}{\SyllabusScheduleIdeologytrue}
+% 兼容旧写法：4=无思政列，5=含思政列（等价于 SetScheduleIdeologyColumn）
+\newcommand{\SetScheduleColumns}[1]{%
+  \setcounter{sztu@schedulecols}{#1}%
+  \ifnum#1=4\relax
+    \SyllabusScheduleIdeologyfalse
+  \else
+    \SyllabusScheduleIdeologytrue
+  \fi
+}
+\newcommand{\SetScheduleHourLabel}[2]{%
+  \renewcommand{\MetaScheduleHourCN}{#1}%
+  \renewcommand{\MetaScheduleHourEN}{#2}%
+}
+\newcommand{\MetaScheduleHourCN}{周学时}
+\newcommand{\MetaScheduleHourEN}{Week Hour}
+\newcommand{\@SyllabusSchedule}{}
+\newif\ifSyllabusScheduleMethod
+\SyllabusScheduleMethodfalse
+\newcommand{\EnableScheduleMethodColumn}{\SyllabusScheduleMethodtrue}
+\newcommand{\DisableScheduleMethodColumn}{\SyllabusScheduleMethodfalse}
+\NewDocumentCommand{\AddScheduleRow}{m m m m o}{%
+  \ifSyllabusScheduleIdeology
+    \IfNoValueTF{#5}{%
+      \PackageWarning{sztu-syllabus}{AddScheduleRow: ideology column enabled but 5th argument missing}%
+      \g@addto@macro\@SyllabusSchedule{#1 & #2 & #3 & #4 & \\ \hline}%
+    }{%
+      \g@addto@macro\@SyllabusSchedule{#1 & #2 & #3 & #4 & #5 \\ \hline}%
+    }%
+  \else
+    \g@addto@macro\@SyllabusSchedule{#1 & #2 & #3 & #4 \\ \hline}%
+  \fi
+}
+\newcommand{\AddScheduleRowSix}[6]{%
+  \SyllabusScheduleMethodtrue
+  \SyllabusScheduleIdeologytrue
+  \g@addto@macro\@SyllabusSchedule{#1 & #2 & #3 & #4 & #5 & #6 \\ \hline}%
+}
+\newcommand{\ClearSchedule}{%
+  \gdef\@SyllabusSchedule{}%
+  \SyllabusScheduleMethodfalse
+}
+
+\newlength{\SchedA}\newlength{\SchedB}\newlength{\SchedC}
+\newlength{\SchedD}\newlength{\SchedE}\newlength{\SchedF}\newlength{\SchedSum}
+\newcommand{\sztu@setschedcols}{%
+  \ifSyllabusScheduleMethod
+    \setlength{\SchedSum}{\dimexpr\textwidth-12\tabcolsep-7\arrayrulewidth\relax}%
+    \setlength{\SchedA}{\dimexpr 0.065\SchedSum\relax}%
+    \setlength{\SchedB}{\dimexpr 0.085\SchedSum\relax}%
+    \setlength{\SchedC}{\dimexpr 0.268\SchedSum\relax}%
+    \setlength{\SchedD}{\dimexpr 0.182\SchedSum\relax}%
+    \setlength{\SchedE}{\dimexpr 0.200\SchedSum\relax}%
+    \setlength{\SchedF}{\dimexpr\SchedSum-\SchedA-\SchedB-\SchedC-\SchedD-\SchedE\relax}%
+  \else\ifSyllabusScheduleIdeology
+    \setlength{\SchedSum}{\dimexpr\textwidth-10\tabcolsep-6\arrayrulewidth\relax}%
+    \setlength{\SchedA}{\dimexpr 0.073428\SchedSum\relax}%
+    \setlength{\SchedB}{\dimexpr 0.122495\SchedSum\relax}%
+    \setlength{\SchedC}{\dimexpr 0.34\SchedSum\relax}%
+    \setlength{\SchedD}{\dimexpr 0.23\SchedSum\relax}%
+    \setlength{\SchedE}{\dimexpr\SchedSum-\SchedA-\SchedB-\SchedC-\SchedD\relax}%
+  \else
+    \setlength{\SchedSum}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}%
+    \setlength{\SchedA}{\dimexpr 0.1875\SchedSum\relax}%
+    \setlength{\SchedB}{\dimexpr 0.1875\SchedSum\relax}%
+    \setlength{\SchedC}{\dimexpr 0.36\SchedSum\relax}%
+    \setlength{\SchedD}{\dimexpr\SchedSum-\SchedA-\SchedB-\SchedC\relax}%
+  \fi\fi
+}
+
+\newcounter{sztu@gradecols}
+\setcounter{sztu@gradecols}{7}
+\newcommand{\SetGradeColumns}[1]{\setcounter{sztu@gradecols}{#1}}
+\newcommand{\sztu@tablebody}{}
+\newcommand{\sztu@tablebodyI}{}
+\newcommand{\sztu@tablebodyII}{}
+\newcounter{sztu@graderows}
+\newcounter{sztu@cellcount}
+\newcommand{\ClearGradeItems}{%
+  \setcounter{sztu@graderows}{0}%
+  \def\sztu@tablebody{}%
+  \def\sztu@tablebodyI{}%
+  \def\sztu@tablebodyII{}%
+}
+\newcommand{\MetaGradeRemark}{}
+\newcommand{\SetGradeRemark}[1]{\renewcommand{\MetaGradeRemark}{#1}}
+\newcommand{\MetaGradeRemarkEN}{}
+\newcommand{\SetGradeRemarkEN}[1]{\renewcommand{\MetaGradeRemarkEN}{#1}}
+\newcommand{\MetaGradeGroupA}{}\newcommand{\MetaGradeGroupB}{}
+\newcommand{\SetGradeGroups}[2]{\renewcommand{\MetaGradeGroupA}{#1}\renewcommand{\MetaGradeGroupB}{#2}}
+\newcounter{sztu@gradeusualspan}
+\newcounter{sztu@gradefinalspan}
+\setcounter{sztu@gradeusualspan}{4}
+\setcounter{sztu@gradefinalspan}{2}
+% 五列表（1 标签 + 4 数据列）时，指定“平时 / 期末”各占几列，须相加为 4
+\newcommand{\SetGradeGroupSpan}[2]{%
+  \setcounter{sztu@gradeusualspan}{#1}%
+  \setcounter{sztu@gradefinalspan}{#2}%
+}
+
+% 表头/单元格中英双语（均调用 \sztu@BilingualPair）
+\newcommand{\sztu@BilingualCell}[2]{%
+  \ifstrempty{#2}{{\szTableBody #1}}%
+  {\ifstrequal{#2}{-}{{\szTableBody #1}}%
+    {\sztu@BilingualPair{#1}{#2}}}%
+}
+\newcommand{\sztu@BilingualCellShort}[2]{\sztu@BilingualPair{#1}{#2}}
+% \multicolumn 合并格须 m{width}，\sztu@BilingualPair 才能在格内中英换行
+\newcommand{\sztu@BilingualMulticol}[4]{%
+  \multicolumn{#1}{>{\centering\arraybackslash\szTableBody}m{#2}|}{\sztu@TblHeadPair{#3}{#4}}%
+}
+\newcommand{\GradeCell}[2]{\sztu@BilingualCell{#1}{#2}}
+\newcommand{\TblHead}[2]{\sztu@TblHeadPair{#1}{#2}}
+\newcommand{\TblHeadShort}[2]{\sztu@TblHeadPair{#1}{#2}}
+\newcommand{\TblHeadCell}[2]{\sztu@TblHeadPair{#1}{#2}}
+
+\newtoks\sztu@growtoks
+\newcommand{\sztu@gradepair}[2]{%
+  \ifnum\value{sztu@cellcount}>0\relax
+    \sztu@growtoks\expandafter{\the\sztu@growtoks & \sztu@BilingualCell{#1}{#2}}%
+  \else
+    \sztu@growtoks\expandafter{\the\sztu@growtoks \sztu@BilingualCell{#1}{#2}}%
+  \fi
+  \stepcounter{sztu@cellcount}%
+}
+% 数据行首列留空（由 \multirow 占位）；\cline 须在 tabular 内直接写出，不能 \gappto
+\newcommand{\sztu@rowcontentI}[1]{\g@addto@macro\sztu@tablebodyI{& #1\\}}
+\newcommand{\sztu@rowcontentII}[1]{\g@addto@macro\sztu@tablebodyII{& #1\\}}
+\newcommand{\sztu@FinishGradeRow}{%
+  \ifnum\value{sztu@graderows}=1\relax
+    \expandafter\sztu@rowcontentI\expandafter{\the\sztu@growtoks}%
+  \else
+    \expandafter\sztu@rowcontentII\expandafter{\the\sztu@growtoks}%
+  \fi
+  \sztu@growtoks={}%
+}
+\newcommand{\sztu@GradeRowSevenBegin}{%
+  \stepcounter{sztu@graderows}%
+  \setcounter{sztu@cellcount}{0}%
+  \sztu@growtoks={}%
+}
+% 七列表：先 \AddGradeRowSevenBegin，再 6 次 \GradeCol{中文}{英文}（英文写 - 仅中文），最后 \AddGradeRowSevenEnd
+\newcommand{\GradeCol}[2]{\sztu@gradepair{#1}{#2}}
+\newcommand{\AddGradeRowSevenEnd}{\sztu@FinishGradeRow}
+\newcommand{\AddGradeRowSevenBegin}{\sztu@GradeRowSevenBegin}
+% 兼容：一行分号分隔的 6 组“中文;英文”
+\def\sztu@AddGradePairs@loop#1;#2;#3\relax{%
+  \ifx\relax#1\relax\else
+    \sztu@gradepair{#1}{#2}%
+    \ifx\relax#3\relax\else\expandafter\sztu@AddGradePairs@loop#3;\relax\fi
+  \fi
+}
+\newcommand{\sztu@AddGradePairsFromList}[1]{%
+  \sztu@AddGradePairs@loop#1;\relax
+}
+\NewDocumentCommand{\AddGradeRowSeven}{m}{%
+  \sztu@GradeRowSevenBegin
+  \sztu@AddGradePairsFromList{#1}%
+  \sztu@FinishGradeRow
+}
+\newcommand{\AddGradeRowSevenBlank}{%
+  \stepcounter{sztu@graderows}%
+  \ifnum\value{sztu@gradecols}=7\relax
+    \g@addto@macro\sztu@tablebodyII{& \sztu@blankcell & \sztu@blankcell & \sztu@blankcell & \sztu@blankcell & \sztu@blankcell & \sztu@blankcell\\}%
+  \else\ifnum\value{sztu@gradecols}=5\relax
+    \g@addto@macro\sztu@tablebodyII{& \sztu@blankcell & \sztu@blankcell & \sztu@blankcell & \sztu@blankcell\\}%
+  \else
+    \g@addto@macro\sztu@tablebodyII{& \sztu@blankcell & \sztu@blankcell\\}%
+  \fi\fi
+}
+\newcommand{\AddGradeRowBegin}{\AddGradeRowSevenBegin}
+\newcommand{\AddGradeRowEnd}{\AddGradeRowSevenEnd}
+\newcommand{\AddGradeRowBlank}{\AddGradeRowSevenBlank}
+% 三列课程：每行填“平时”“期末”两格（第 1 行→I，第 2 行→II）
+\newcommand{\AddGradeRowThree}[2]{%
+  \stepcounter{sztu@graderows}%
+  \ifnum\value{sztu@graderows}=1\relax
+    \g@addto@macro\sztu@tablebodyI{& #1 & #2 \\}%
+  \else
+    \g@addto@macro\sztu@tablebodyII{& #1 & #2 \\}%
+  \fi
+}
+
+\newlength{\GrdA}\newlength{\GrdB}\newlength{\GrdC}%
+\newlength{\GrdD}\newlength{\GrdE}\newlength{\GrdF}\newlength{\GrdG}%
+\newlength{\GrdSum}
+\newcounter{sztu@gradespan}
+\newcommand{\sztu@ComputeGradeSpan}{%
+  \setcounter{sztu@gradespan}{\value{sztu@graderows}}%
+  \addtocounter{sztu@gradespan}{1}%
+  \ifnum\value{sztu@gradespan}<2\relax\setcounter{sztu@gradespan}{2}\fi
+}
+\AtBeginDocument{%
+  \sztu@setschedcols
+  \setlength{\LTpre}{0pt plus 2pt minus 2pt}%
+  \setlength{\LTpost}{0pt plus 2pt minus 2pt}%
+  \setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}%
+  \setlength{\GrdSum}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}%
+  \setlength{\GrdA}{\dimexpr 0.38577\GrdSum\relax}%
+  \setlength{\GrdB}{\dimexpr 0.314219\GrdSum\relax}%
+  \setlength{\GrdC}{\dimexpr\GrdSum-\GrdA-\GrdB\relax}%
+}
+
+\newcommand{\sztu@blankcell}{\mbox{}}
+\newcommand{\sztu@GradeLeftLabel}{%
+  \begin{minipage}[c]{\dimexpr\GrdA-2\tabcolsep\relax}%
+    \centering
+    {\songtibf\sztu@TblCnFont 课程总评\par}%
+    \vspace{\sztu@TblGapZhZh}%
+    {\songtibf\sztu@TblCnFont 成绩构成\par}%
+    \vspace{\sztu@TblGapZhEn}%
+    {\normalfont\bfseries\sztu@TblEnFont\baselineskip=\sztu@TblEnWrapLead The proportion\par of grade\par}%
+  \end{minipage}%
+}
+\newcommand{\sztu@GradeTablePreamble}{%
+  \sztu@TablePreamble
+  \renewcommand{\arraystretch}{1.35}% 容纳左侧四行“课程总评/成绩构成/The proportion/of grade”，消除 multirow Overfull \vbox
+  \setlength{\tabcolsep}{5.4pt}% Word tblCellMar left/right=108 twip
+}
+\newcommand{\sztu@setgradecols@seven}{%
+  \setlength{\GrdSum}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}%
+  \setlength{\GrdA}{\dimexpr 0.167784\GrdSum\relax}%
+  \setlength{\GrdB}{\dimexpr 0.154377\GrdSum\relax}%
+  \setlength{\GrdC}{\dimexpr 0.145702\GrdSum\relax}%
+  \setlength{\GrdD}{\dimexpr 0.180008\GrdSum\relax}%
+  \setlength{\GrdE}{\dimexpr 0.078\GrdSum\relax}%
+  \setlength{\GrdF}{\dimexpr 0.148\GrdSum\relax}%
+  \setlength{\GrdG}{\dimexpr\GrdSum-\GrdA-\GrdB-\GrdC-\GrdD-\GrdE-\GrdF\relax}%
+}
+\newcommand{\sztu@setgradecols@five}{%
+  \setlength{\GrdSum}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}%
+  \setlength{\GrdA}{\dimexpr 0.18\GrdSum\relax}%
+  \setlength{\GrdB}{\dimexpr 0.205\GrdSum\relax}%
+  \setlength{\GrdC}{\dimexpr 0.205\GrdSum\relax}%
+  \setlength{\GrdD}{\dimexpr 0.205\GrdSum\relax}%
+  \setlength{\GrdE}{\dimexpr\GrdSum-\GrdA-\GrdB-\GrdC-\GrdD\relax}%
+}
+\newcommand{\sztu@setgradecols@three}{%
+  \setlength{\GrdSum}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}%
+  \setlength{\GrdA}{\dimexpr 0.38577\GrdSum\relax}%
+  \setlength{\GrdB}{\dimexpr 0.314219\GrdSum\relax}%
+  \setlength{\GrdC}{\dimexpr\GrdSum-\GrdA-\GrdB\relax}%
+}
+
+% ====== 封面（p0–p16 版式）======
+\newcommand{\RenderCoverPage}{%
+  \thispagestyle{empty}%
+  \vspace*{18mm}%
+  \begin{center}%
+    {\kaishubf\szCoverCN 深圳技术大学\par}%
+    {\kaishubf\szCoverEN Shenzhen Technology University\par}%
+    \vspace{2mm}%
+    {\kaishubf\szCoverCN 课程教学大纲\par}%
+    {\kaishubf\szCoverEN Course Syllabus\par}%
+  \end{center}%
+  {\CoverParaStyle\null\par}% p6 空行 line=800 exact
+  \CoverFieldLine{课程编号}{Course Code}{\MetaCourseCode}%
+  \CoverFieldLine{课程名称}{Course}{\MetaCourseName}%
+  \CoverFieldLine{开课院系}{Unit}{\MetaUnit}%
+  \CoverFieldLine{制订(修订)人}{Draft}{\MetaDraft}%
+  \CoverFieldLine{审核人}{Review}{\MetaReview}%
+  \CoverFieldApproval
+  {\CoverParaStyle\null\par\null\par\null\par}% p13–p15：三行 exact 40pt
+  \RenderCoverDate
+  \normalfont\ParaNoIndent
+  \newpage
+}
+
+\newcommand{\RenderCourseInfo}{%
+  \SyllabusBodySet
+  \SyllabusBodyLead
+  \SyllabusSection{课程基本信息}{Course Information}%
+  \BILabelBlock{课程名称(Course)：}%
+  \BIValue{\MetaCourseNameBI}%
+  \BIValue{\en{\MetaCourseNameEN}}%
+  \BILineCredits{\ifdefempty{\MetaTotalCredits}{其中：\MetaCredits}{\MetaTotalCredits，其中：\MetaCredits}}{%
+    \ifdefempty{\MetaCreditsDetail}{}{%
+      \BISubEN{\MetaCreditsDetail}%
+    }%
+  }%
+  \BIInline{总学时(Credit Hours)：}{\MetaCreditHours}%
+  \ifdefempty{\MetaCreditHoursDetail}{%
+    \ifdefempty{\MetaPracticeHours}{}{%
+      \BISubEN{(Including experiment/practice: \MetaPracticeHours\ hour(s))}%
+    }%
+  }{%
+    \BISubEN{\MetaCreditHoursDetail}%
+  }%
+  \BIInline{课程性质(Compulsory/Elective)：}{\MetaNature}%
+  \BIInline{授课对象(Students)：}{\MetaStudents}%
+  \ifdefempty{\MetaCourseType}{}{%
+    \BIInline{课程类型(Course Type)：}{\MetaCourseType}%
+  }%
+  \BIInline{先修课程(Prerequisite Course)：}{\MetaPrerequisite}%
+  \ifdefempty{\MetaIntroductionCN}{}{%
+    \BIBlockBodyCNEN{课程中英文简介(Course Introduction in Chinese \& English)：}{%
+      \MetaIntroductionCN}{\MetaIntroductionEN}%
+  }%
+  \ifdefempty{\MetaGoalCN}{}{%
+    \par\Needspace*{4\baselineskip}%
+    \BIBlockBodyCNEN{\MetaGoalTitle(Course Goal)：}{\MetaGoalCN}{\MetaGoalEN}%
+  }%
+  \ifdefempty{\MetaIdeologyGoalCN}{}{%
+    \par\Needspace*{4\baselineskip}%
+    \BIBlockBodyCNEN{思政育人目标(Goal of Ideological and Political Education)：}{\MetaIdeologyGoalCN}{\MetaIdeologyGoalEN}%
+  }%
+}
+
+\newcommand{\MetaObjectiveSummaryCN}{}
+\newcommand{\MetaObjectiveSummaryEN}{}
+\newcommand{\MetaObjectiveLeadCN}{}
+\newcommand{\MetaObjectiveLeadEN}{}
+\newcommand{\SetObjectiveSummary}[2]{%
+  \renewcommand{\MetaObjectiveSummaryCN}{#1}%
+  \renewcommand{\MetaObjectiveSummaryEN}{#2}%
+}
+\newcommand{\SetObjectiveLead}[2]{%
+  \renewcommand{\MetaObjectiveLeadCN}{#1}%
+  \renewcommand{\MetaObjectiveLeadEN}{#2}%
+}
+\newcommand{\@SyllabusObjectives}{}
+\newcommand{\ClearCourseObjectives}{\gdef\@SyllabusObjectives{}}
+\newcommand{\AddCourseObjectivePageBreak}{%
+  \g@addto@macro\@SyllabusObjectives{\pagebreak}%
+}
+\newcommand{\sztu@objrow}[4]{%
+  \sztu@BilingualPair{#1}{#2} & \sztu@BilingualPair{#3}{#4} \\ \hline
+}
+\newcommand{\sztu@objrowspan}[5]{%
+  \multirow{#1}{\ObjDimW}{\centering\sztu@BilingualPair{#2}{#3}} & \sztu@BilingualPair{#4}{#5} \\ \cline{2-2}
+}
+\newcommand{\sztu@objrowcont}[2]{%
+  & \sztu@BilingualPair{#1}{#2} \\ \cline{2-2}
+}
+\newcommand{\sztu@objrowend}[2]{%
+  & \sztu@BilingualPair{#1}{#2} \\ \hline
+}
+\newcommand{\AddCourseObjective}[4]{%
+  \protected@edef\@tempa{\noexpand\sztu@objrow{#1}{#2}{#3}{#4}}%
+  \expandafter\g@addto@macro\expandafter\@SyllabusObjectives\expandafter{\@tempa}%
+}
+\newcommand{\AddCourseObjectiveSpan}[5]{%
+  \protected@edef\@tempa{\noexpand\sztu@objrowspan{#1}{#2}{#3}{#4}{#5}}%
+  \expandafter\g@addto@macro\expandafter\@SyllabusObjectives\expandafter{\@tempa}%
+}
+\newcommand{\AddCourseObjectiveCont}[2]{%
+  \protected@edef\@tempa{\noexpand\sztu@objrowcont{#1}{#2}}%
+  \expandafter\g@addto@macro\expandafter\@SyllabusObjectives\expandafter{\@tempa}%
+}
+\newcommand{\AddCourseObjectiveEnd}[2]{%
+  \protected@edef\@tempa{\noexpand\sztu@objrowend{#1}{#2}}%
+  \expandafter\g@addto@macro\expandafter\@SyllabusObjectives\expandafter{\@tempa}%
+}
+\newlength{\ObjDimW}
+\newlength{\ObjBodyW}
+\setlength{\ObjDimW}{2.8cm}
+\newcommand{\RenderTeachingObjectives}{%
+  \SyllabusBodySet
+  \SyllabusSection{教学目标}{Teaching Objectives}%
+  \ifdefempty{\MetaObjectiveSummaryCN}{%
+    \ifSyllabusFinalDoc\else
+      {\SyllabusBodySet 从知识、能力、素质三方面写修完本课程后要达到的结果。只写本课程已经要求的内容。\par}%
+    \fi
+  }{%
+    \BIBodyParaCNEN{\MetaObjectiveSummaryCN}{\MetaObjectiveSummaryEN}%
+  }%
+  \ifdefempty{\MetaObjectiveLeadCN}{}{%
+    \par\Needspace*{5\baselineskip}%
+    \BIBodyParaCNEN{\MetaObjectiveLeadCN}{\MetaObjectiveLeadEN}%
+  }%
+  \ifdefempty{\@SyllabusObjectives}{%
+    \ifSyllabusFinalDoc\else
+      {\SyllabusBodySet 表内按行填写。知识可写两行，能力、素质各一行。\par}%
+    \fi
+  }{%
+    \setlength{\ObjBodyW}{\dimexpr\linewidth-\ObjDimW-4\tabcolsep-3\arrayrulewidth\relax}%
+    \SyllabusTableLead
+    \begingroup\sztu@TablePreamble
+    \begin{longtable}{|U{\ObjDimW}|V{\ObjBodyW}|}%
+      \hline
+      \sztu@TblHeadLong{维度}{Dimension} &
+      \sztu@TblHeadLong{课程目标}{Course Objective} \\ \hline
+      \endfirsthead
+      \hline
+      \sztu@TblHeadLong{维度}{Dimension} &
+      \sztu@TblHeadLong{课程目标}{Course Objective} \\ \hline
+      \endhead
+      \hline
+      \endfoot
+      \hline
+      \endlastfoot
+      \@SyllabusObjectives
+    \end{longtable}%
+    \endgroup
+    \SyllabusTableTrail
+  }%
+}
+
+\newcommand{\MetaAdditionalReadingCN}{}
+\newcommand{\SetAdditionalReading}[1]{\renewcommand{\MetaAdditionalReadingCN}{#1}}
+\newcommand{\RenderReferences}{%
+  \SyllabusBodySet
+  \SyllabusSection{阅读材料}{References}%
+  \par\Needspace*{3.5\baselineskip}%
+  \BILabelBlock{推荐教材(Recommended Teaching Materials)：}%
+  \ifdefempty{\@SyllabusRefs}{%
+    \ifSyllabusFinalDoc\else
+      {\SyllabusBodySet （列出书名、作者、出版社、出版年份）\par}%
+    \fi
+  }{\@SyllabusRefs}%
+  \ifdefempty{\MetaAdditionalReadingCN}{%
+    \ifSyllabusFinalDoc\else
+      \par\Needspace*{3.5\baselineskip}%
+      \BILabelBlock{参考教材(Additional Reading Materials)：}%
+      {\SyllabusBodySet （教师讲义、实验指导等。无则留空。）\par}%
+    \fi
+  }{%
+    \par\Needspace*{3.5\baselineskip}%
+    \BILabelBlock{参考教材(Additional Reading Materials)：}%
+    \BIBodyPara{\MetaAdditionalReadingCN}%
+  }%
+}
+
+\newcommand{\RenderCourseDescription}{%
+  \SyllabusBodySet
+  \SyllabusSection{教学内容与学习目标}{Course Description and Objectives}%
+  \SyllabusSubSection{（一）课堂讲授内容(In-class Teaching)}%
+  \ifdefempty{\@SyllabusChapters}{%
+    \ifSyllabusFinalDoc\else
+      {\szBody\LeftIndent （按章节填写）\par\LeftIndentOff}%
+    \fi
+  }{\@SyllabusChapters}%
+  \ifdefempty{\MetaInClassTeaching}{}{%
+    \BIBodyPara{\MetaInClassTeaching}%
+  }%
+  \ifSyllabusFinalDoc
+    \SyllabusSubSection{（二）课内实践内容(In-class Practice)}%
+  \else
+    \SyllabusSubSection{（二）课内实践内容(In-class Practice)（如无，可不填）}%
+  \fi
+  \ifdefempty{\MetaInClassPractice}{\ifSyllabusFinalDoc\else\BIValue{无}\fi}{%
+    \BIBodyPara{\MetaInClassPractice}%
+  }%
+  \ifdefempty{\MetaInClassPracticeDetail}{}{%
+    \MetaInClassPracticeDetail
+  }%
+  \ifSyllabusFinalDoc
+    \SyllabusSubSection{（三）课外实践内容(Off-class Practice)}%
+  \else
+    \SyllabusSubSection{（三）课外实践内容(Off-class Practice)（如无，可不填）}%
+  \fi
+  \ifdefempty{\MetaOffClassPracticeDetail}{%
+    \ifdefempty{\MetaOffClassPractice}{\ifSyllabusFinalDoc\else\BIValue{无}\fi}{%
+      \BIBodyPara{\MetaOffClassPractice}%
+    }%
+  }{%
+    \MetaOffClassPracticeDetail
+  }%
+}
+
+% longtable 表头：窄列用 tabular；宽列用 minipage 在 p 列内自动换行
+\newcommand{\sztu@TblHeadLong}[2]{\sztu@TblHeadPair{#1}{#2}}
+\newcommand{\sztu@ScheduleHeadFour}{%
+  \sztu@TblHeadLong{周次}{Week} & \sztu@TblHeadLong{\MetaScheduleHourCN}{\MetaScheduleHourEN} &
+  \sztu@TblHeadLong{主要教学内容}{Course Content} &
+  \sztu@TblHeadLong{实验实践教学内容}{Exercise/\allowbreak Experiment} \\}
+\newcommand{\sztu@ScheduleHeadFive}{%
+  \sztu@TblHeadLong{周次}{Week} & \sztu@TblHeadLong{\MetaScheduleHourCN}{\MetaScheduleHourEN} &
+  \sztu@TblHeadLong{主要教学内容}{Course Content} &
+  \sztu@TblHeadLong{实验实践教学内容}{Exercise/\allowbreak Experiment} &
+  \sztu@TblHeadLong{课程思政融入点}{Integration of Ideological and\allowbreak Political Education} \\}
+\newcommand{\sztu@ScheduleHeadSix}{%
+  \sztu@TblHeadLong{周次}{Week} & \sztu@TblHeadLong{\MetaScheduleHourCN}{\MetaScheduleHourEN} &
+  \sztu@TblHeadLong{主要教学内容}{Course Content} &
+  \sztu@TblHeadLong{教学手段/方式}{Teaching\allowbreak Methods} &
+  \sztu@TblHeadLong{实验实践\par 教学内容}{Exercise/\allowbreak Experiment} &
+  \sztu@TblHeadLong{课程思政融入点}{Integration of\allowbreak Ideological and\allowbreak Political Education} \\}
+\newcommand{\@RenderScheduleFour}{%
+  \begingroup\sztu@TablePreamble
+  \setlength{\tabcolsep}{5pt}%
+  \sztu@setschedcols
+  \begin{longtable}{|U{\SchedA}|U{\SchedB}|V{\SchedC}|V{\SchedD}|}%
+    \hline
+    \sztu@ScheduleHeadFour \hline
+    \endfirsthead
+    \hline
+    \sztu@ScheduleHeadFour \hline
+    \endhead
+    \hline
+    \endfoot
+    \hline
+    \endlastfoot
+    \@SyllabusSchedule
+  \end{longtable}%
+  \endgroup
+}
+\newcommand{\@RenderScheduleFive}{%
+  \begingroup\sztu@TablePreamble
+  \setlength{\tabcolsep}{5pt}%
+  \sztu@setschedcols
+  \begin{longtable}{|U{\SchedA}|U{\SchedB}|V{\SchedC}|V{\SchedD}|V{\SchedE}|}%
+    \hline
+    \sztu@ScheduleHeadFive \hline
+    \endfirsthead
+    \hline
+    \sztu@ScheduleHeadFive \hline
+    \endhead
+    \hline
+    \endfoot
+    \hline
+    \endlastfoot
+    \@SyllabusSchedule
+  \end{longtable}%
+  \endgroup
+}
+\newcommand{\@RenderScheduleSix}{%
+  \begingroup\sztu@TablePreamble
+  \setlength{\tabcolsep}{3.5pt}%
+  \sztu@setschedcols
+  \begin{longtable}{|U{\SchedA}|U{\SchedB}|V{\SchedC}|V{\SchedD}|V{\SchedE}|V{\SchedF}|}%
+    \hline
+    \sztu@ScheduleHeadSix \hline
+    \endfirsthead
+    \hline
+    \sztu@ScheduleHeadSix \hline
+    \endhead
+    \hline
+    \endfoot
+    \hline
+    \endlastfoot
+    \@SyllabusSchedule
+  \end{longtable}%
+  \endgroup
+}
+\newcommand{\RenderSchedule}{%
+  \SyllabusBodySet
+  \par\Needspace*{10\baselineskip}%
+  \SyllabusSection{教学进度}{Course Outline}%
+  \ifSyllabusScheduleMethod
+    \@RenderScheduleSix
+  \else\ifSyllabusScheduleIdeology
+    \@RenderScheduleFive
+  \else
+    \@RenderScheduleFour
+  \fi\fi
+  \SyllabusTableTrail
+}
+
+\newcommand{\@RenderGradingThree}{%
+  \sztu@ComputeGradeSpan
+  \begingroup
+  \sztu@GradeTablePreamble
+  \sztu@setgradecols@three
+  \begin{tabular}{|P{\GrdA}|P{\GrdB}|P{\GrdC}|}%
+    \hline
+    \TblHeadShort{课程总评成绩}{Grade} &
+    \sztu@BilingualMulticol{2}{\dimexpr\GrdB+\GrdC+2\tabcolsep+\arrayrulewidth\relax}{满分100分}{Full mark: 100} \\ \hline
+    \multirow{\value{sztu@gradespan}}{*}{\sztu@GradeLeftLabel} &
+    \TblHeadShort{\MetaGradeGroupA}{Usual} &
+    \TblHeadShort{\MetaGradeGroupB}{Final} \\ \cline{2-3}
+    \sztu@tablebodyI \cline{2-3} \sztu@tablebodyII
+    \hline
+  \end{tabular}%
+  \endgroup
+}
+\newcommand{\@RenderGradingFive}{%
+  \sztu@ComputeGradeSpan
+  \begingroup
+  \sztu@GradeTablePreamble
+  \sztu@setgradecols@five
+  \begin{tabular}{|P{\GrdA}|P{\GrdB}|P{\GrdC}|P{\GrdD}|P{\GrdE}|}%
+    \hline
+    \TblHeadShort{课程总评成绩}{Grade} &
+    \sztu@BilingualMulticol{4}{\dimexpr\GrdB+\GrdC+\GrdD+\GrdE+6\tabcolsep+3\arrayrulewidth\relax}{满分100分}{Full mark: 100} \\ \hline
+    \multirow{\value{sztu@gradespan}}{*}{\sztu@GradeLeftLabel} &
+    \multicolumn{\value{sztu@gradeusualspan}}{c|}{\TblHeadShort{\MetaGradeGroupA}{Usual}} &
+    \multicolumn{\value{sztu@gradefinalspan}}{c|}{\TblHeadShort{\MetaGradeGroupB}{Final}} \\ \cline{2-5}
+    \sztu@tablebodyI \cline{2-5} \sztu@tablebodyII
+    \hline
+  \end{tabular}%
+  \endgroup
+}
+\newcommand{\@RenderGradingSeven}{%
+  \sztu@ComputeGradeSpan
+  \begingroup
+  \sztu@GradeTablePreamble
+  \sztu@setgradecols@seven
+  \begin{tabular}{|P{\GrdA}|P{\GrdB}|P{\GrdC}|P{\GrdD}|P{\GrdE}|P{\GrdF}|P{\GrdG}|}%
+    \hline
+    \TblHeadShort{课程总评成绩}{Grade} &
+    \sztu@BilingualMulticol{6}{\dimexpr\GrdB+\GrdC+\GrdD+\GrdE+\GrdF+\GrdG+10\tabcolsep+5\arrayrulewidth\relax}{满分100分}{Full mark: 100} \\ \hline
+    \multirow{\value{sztu@gradespan}}{*}{\sztu@GradeLeftLabel} &
+    \multicolumn{4}{c|}{\TblHeadShort{\MetaGradeGroupA}{Usual}} &
+    \multicolumn{2}{c|}{\TblHeadShort{\MetaGradeGroupB}{Final}} \\ \cline{2-7}
+    \sztu@tablebodyI \cline{2-7} \sztu@tablebodyII
+    \hline
+  \end{tabular}%
+  \endgroup
+}
+\newcommand{\RenderGrading}{%
+  \SyllabusBodySet
+  \SyllabusSection{考核方式}{Grading}%
+  \ifSyllabusFinalDoc\else
+  \SyllabusRemarkPara{备注：列出考核形式（包括但不限于考勤、个人作业、团队作业、随堂检测、课堂讨论、PPT展示、文献阅读报告、项目作业、实践实验、调查报告、课程论文、期中考试、期末考试等）、考核次数及课程总评成绩评定办法。}%
+  \SyllabusRemarkPara{\en{Note: Please list the evaluation forms (including but not limited to attendance, homework, teamwork, in-class test, class discussion, presentation, literature report, project assignment, exercise, experiment, investigation report, essay, mid-term exam, final exam, etc.), evaluation times and the proportion of grade.}}%
+  \fi
+  \ifdefempty{\MetaGradeRemark}{}{\SyllabusRemarkPara{\MetaGradeRemark}}%
+  \ifdefempty{\MetaGradeRemarkEN}{}{\SyllabusRemarkPara{\en{\MetaGradeRemarkEN}}}%
+  \Needspace{14\baselineskip}%
+  \SyllabusTableLead
+  \ifnum\value{sztu@gradecols}=7\relax
+    \@RenderGradingSeven
+  \else\ifnum\value{sztu@gradecols}=5\relax
+    \@RenderGradingFive
+  \else
+    \@RenderGradingThree
+  \fi\fi
+  \SyllabusTableTrail
+}
+
+
+\newcommand{\@SyllabusVertGradeRows}{}
+\newcommand{\MetaGradeFormula}{}
+\newcommand{\ClearVerticalGradeItems}{\gdef\@SyllabusVertGradeRows{}\renewcommand{\MetaGradeFormula}{}}
+\newcommand{\SetGradeFormula}[1]{\renewcommand{\MetaGradeFormula}{#1}}
+\newcommand{\sztu@VertCellTwo}[2]{%
+  \begingroup
+  \sztu@TblFontSetup
+  {\szTableBody #1\par}%
+  \vspace{1pt}%
+  {\normalfont\fontsize{10.5}{14}\selectfont #2\par}%
+  \endgroup
+}
+\newcommand{\AddVertGradeSpan}[6]{%
+  \g@addto@macro\@SyllabusVertGradeRows{%
+    \multirow{#1}{\VGrdA}{\centering #2} & #3 & #4 & #5 & #6 \\ \cline{2-5}%
+  }%
+}
+\newcommand{\AddVertGradeCont}[4]{%
+  \g@addto@macro\@SyllabusVertGradeRows{%
+    & #1 & #2 & #3 & #4 \\ \cline{2-5}%
+  }%
+}
+\newcommand{\AddVertGradeEnd}[4]{%
+  \g@addto@macro\@SyllabusVertGradeRows{%
+    & #1 & #2 & #3 & #4 \\ \hline%
+  }%
+}
+\newcommand{\AddVertGradeSingle}[5]{%
+  \g@addto@macro\@SyllabusVertGradeRows{%
+    #1 & #2 & #3 & #4 & #5 \\ \hline%
+  }%
+}
+\newcommand{\VertGradeCell}[2]{\sztu@VertCellTwo{#1}{#2}}
+\newlength{\VGrdSum}\newlength{\VGrdA}\newlength{\VGrdB}\newlength{\VGrdC}\newlength{\VGrdD}\newlength{\VGrdE}
+\newcommand{\RenderGradingVertical}{%
+  \SyllabusBodySet
+  \SyllabusSection{考核方式}{Grading}%
+  \ifdefempty{\MetaGradeRemark}{}{\SyllabusRemarkPara{\MetaGradeRemark}}%
+  \ifdefempty{\MetaGradeRemarkEN}{}{\SyllabusRemarkPara{\en{\MetaGradeRemarkEN}}}%
+  \Needspace{18\baselineskip}%
+  \SyllabusTableLead
+  \begingroup
+  \sztu@TablePreamble
+  \renewcommand{\arraystretch}{1.12}%
+  \setlength{\tabcolsep}{4pt}%
+  \setlength{\VGrdSum}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}%
+  \setlength{\VGrdA}{\dimexpr 0.110\VGrdSum\relax}%
+  \setlength{\VGrdB}{\dimexpr 0.155\VGrdSum\relax}%
+  \setlength{\VGrdC}{\dimexpr 0.130\VGrdSum\relax}%
+  \setlength{\VGrdD}{\dimexpr 0.435\VGrdSum\relax}%
+  \setlength{\VGrdE}{\dimexpr\VGrdSum-\VGrdA-\VGrdB-\VGrdC-\VGrdD\relax}%
+  \noindent
+  \begin{tabular}{|U{\VGrdA}|U{\VGrdB}|U{\VGrdC}|V{\VGrdD}|U{\VGrdE}|}%
+    \hline
+    \multicolumn{2}{|>{\centering\arraybackslash\szTableBody}m{\dimexpr\VGrdA+\VGrdB+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@TblHeadPair{考核方式}{Evaluation Mode}} &
+    \sztu@TblHeadPair{成绩占比}{The proportion of grade} &
+    \sztu@TblHeadPair{考核评定办法}{Assessment and Evaluation Methodology} &
+    \sztu@TblHeadPair{支撑课程目标}{Supporting the Course Objectives} \\ \hline
+    \@SyllabusVertGradeRows
+  \end{tabular}\par
+  \endgroup
+  \ifdefempty{\MetaGradeFormula}{}{%
+    {\SyllabusBodySet\SyllabusParaNoIndent\par\vspace{6pt}\noindent{\songtibf\szBody 备注：\MetaGradeFormula}\par}%
+  }%
+  \SyllabusTableTrail
+}
+
+% =============================================================================
+% 六（续）课程目标与考核环节分值权重及达成度计算矩阵（4项考核通用版）
+% =============================================================================
+\newcommand{\sztu@MatHeadPair}[2]{%
+  \begingroup
+  \baselineskip=15.5pt\lineskip=\z@\parskip=\z@
+  {\songtibf\szMatrixBody #1\par}%
+  \vspace{1.5pt}%
+  {\normalfont\bfseries\szMatrixBody #2\par}%
+  \endgroup
+}
+\newcommand{\MetaAttainLeadCN}{}\newcommand{\MetaAttainLeadEN}{}
+\newcommand{\SetAttainmentLead}[2]{\renewcommand{\MetaAttainLeadCN}{#1}\renewcommand{\MetaAttainLeadEN}{#2}}
+\newcommand{\MetaAttainMethodCN}{}\newcommand{\MetaAttainMethodEN}{}
+\newcommand{\SetAttainmentMethod}[2]{\renewcommand{\MetaAttainMethodCN}{#1}\renewcommand{\MetaAttainMethodEN}{#2}}
+\newcommand{\sztu@AttColICN}{}\newcommand{\sztu@AttColIEN}{}
+\newcommand{\sztu@AttColIICN}{}\newcommand{\sztu@AttColIIEN}{}
+\newcommand{\sztu@AttColIIICN}{}\newcommand{\sztu@AttColIIIEN}{}
+\newcommand{\sztu@AttColIVCN}{}\newcommand{\sztu@AttColIVEN}{}
+\newcommand{\SetAttainmentColsFour}[8]{%
+  \renewcommand{\sztu@AttColICN}{#1}\renewcommand{\sztu@AttColIEN}{#2}%
+  \renewcommand{\sztu@AttColIICN}{#3}\renewcommand{\sztu@AttColIIEN}{#4}%
+  \renewcommand{\sztu@AttColIIICN}{#5}\renewcommand{\sztu@AttColIIIEN}{#6}%
+  \renewcommand{\sztu@AttColIVCN}{#7}\renewcommand{\sztu@AttColIVEN}{#8}%
+}
+\newcommand{\@SyllabusAttainRows}{}
+\newcommand{\ClearAttainmentRows}{\gdef\@SyllabusAttainRows{}}
+\newcommand{\sztu@MatCellPair}[2]{%
+  \begingroup
+  \baselineskip=14.5pt\lineskip=\z@\parskip=\z@
+  {\szMatrixBody #1\par}%
+  \ifstrempty{#2}{}{\vspace{1pt}{\normalfont\szMatrixBody #2\par}}%
+  \endgroup
+}
+\newcommand{\AddAttainmentRowFour}[8]{%
+  \g@addto@macro\@SyllabusAttainRows{%
+    \sztu@MatCellPair{#1}{#2} &
+    #3 & #4 & #5 & #6 & #7 & #8 \\ \hline
+  }%
+}
+\newcommand{\SetAttainmentFooterFour}[8]{%
+  \g@addto@macro\@SyllabusAttainRows{%
+    \sztu@MatHeadPair{#1}{#2} &
+    {\songtibf\szMatrixBody #3} & {\songtibf\szMatrixBody #4} &
+    {\songtibf\szMatrixBody #5} & {\songtibf\szMatrixBody #6} &
+    {\songtibf\szMatrixBody #7} & #8 \\ \hline
+  }%
+}
+\newlength{\AttSum}\newlength{\AttA}\newlength{\AttB}\newlength{\AttC}
+\newlength{\AttD}\newlength{\AttE}\newlength{\AttF}\newlength{\AttG}
+\newcommand{\sztu@AttainHeadRow}{%
+  \sztu@MatHeadPair{课程目标}{Objective} &
+  \sztu@MatHeadPair{\sztu@AttColICN}{\sztu@AttColIEN} &
+  \sztu@MatHeadPair{\sztu@AttColIICN}{\sztu@AttColIIEN} &
+  \sztu@MatHeadPair{\sztu@AttColIIICN}{\sztu@AttColIIIEN} &
+  \sztu@MatHeadPair{\sztu@AttColIVCN}{\sztu@AttColIVEN} &
+  \sztu@MatHeadPair{权重合计}{Subtotal} &
+  \sztu@MatHeadPair{达成度计算公式}{Attainment Formula} \\ \hline
+}
+\newcommand{\RenderAttainmentMatrix}{%
+  \ifdefempty{\@SyllabusAttainRows}{}{%
+    \par\Needspace*{12\baselineskip}%
+    \SyllabusSubSection{课程目标与考核环节分值权重及达成度计算(Objective Attainment Matrix)}%
+    \ifdefempty{\MetaAttainLeadCN}{}{\BIBodyParaCNEN{\MetaAttainLeadCN}{\MetaAttainLeadEN}}%
+    \SyllabusTableLead
+    \begingroup
+    \renewcommand{\arraystretch}{1.04}%
+    \setlength{\extrarowheight}{0pt}%
+    \setlength{\tabcolsep}{3pt}%
+    \setlength{\AttSum}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}%
+    \setlength{\AttA}{\dimexpr 0.120\AttSum\relax}%
+    \setlength{\AttB}{\dimexpr 0.135\AttSum\relax}%
+    \setlength{\AttC}{\dimexpr 0.130\AttSum\relax}%
+    \setlength{\AttD}{\dimexpr 0.145\AttSum\relax}%
+    \setlength{\AttE}{\dimexpr 0.140\AttSum\relax}%
+    \setlength{\AttF}{\dimexpr 0.095\AttSum\relax}%
+    \setlength{\AttG}{\dimexpr\AttSum-\AttA-\AttB-\AttC-\AttD-\AttE-\AttF\relax}%
+    \begin{longtable}{|M{\AttA}|M{\AttB}|M{\AttC}|M{\AttD}|M{\AttE}|M{\AttF}|N{\AttG}|}%
+      \hline
+      \sztu@AttainHeadRow
+      \endfirsthead
+      \hline
+      \sztu@AttainHeadRow
+      \endhead
+      \hline
+      \endfoot
+      \hline
+      \endlastfoot
+      \@SyllabusAttainRows
+    \end{longtable}%
+    \endgroup
+    \par\vspace{5pt}%
+    \ifdefempty{\MetaAttainMethodCN}{}{\BIBodyParaCNEN{\MetaAttainMethodCN}{\MetaAttainMethodEN}}%
+  }%
+}
+
+% =============================================================================
+% 七、课程目标与毕业要求的支撑关系（公选课纯说明 / 专业课指标点表 + 动态 K 列矩阵）
+% =============================================================================
+\newcommand{\@SyllabusSupportNotes}{}
+\newcommand{\ClearSupportNotes}{\gdef\@SyllabusSupportNotes{}}
+\newcommand{\AddSupportNote}[2]{%
+  \g@addto@macro\@SyllabusSupportNotes{\BIBodyParaCNEN{#1}{#2}}%
+}
+\newcommand{\@SyllabusGradIndicators}{}
+\newcommand{\ClearGraduationIndicators}{\gdef\@SyllabusGradIndicators{}}
+\newcommand{\AddGraduationIndicator}[5]{%
+  \g@addto@macro\@SyllabusGradIndicators{%
+    #1 & \sztu@BilingualPair{#2}{#3} & \sztu@BilingualPair{#4}{#5} \\ \hline
+  }%
+}
+\newcounter{sztu@supcols}
+\setcounter{sztu@supcols}{0}
+\newcommand{\@SyllabusSupMatHead}{}
+\newcommand{\@SyllabusSupMatRows}{}
+\newcommand{\MetaSupportLegendCN}{}\newcommand{\MetaSupportLegendEN}{}
+\newcommand{\ClearSupportMatrix}{%
+  \setcounter{sztu@supcols}{0}%
+  \gdef\@SyllabusSupMatHead{}%
+  \gdef\@SyllabusSupMatRows{}%
+}
+\newcommand{\SetSupportMatrixHead}[2]{%
+  \setcounter{sztu@supcols}{#1}%
+  \gdef\@SyllabusSupMatHead{#2}%
+}
+\newcommand{\AddSupportMatrixRow}[3]{%
+  \g@addto@macro\@SyllabusSupMatRows{%
+    \sztu@MatCellPair{#1}{#2} & #3 \\ \hline
+  }%
+}
+\newcommand{\SetSupportLegend}[2]{%
+  \renewcommand{\MetaSupportLegendCN}{#1}%
+  \renewcommand{\MetaSupportLegendEN}{#2}%
+}
+\newlength{\IndSum}\newlength{\IndA}\newlength{\IndB}\newlength{\IndC}
+\newlength{\SupFirstW}\newlength{\SupRestSum}\newlength{\SupColW}\newlength{\SupLastW}
+\newcommand{\RenderGraduationSupport}{%
+  \SyllabusBodySet
+  \SyllabusSection{课程目标与毕业要求的支撑关系}{The Relationship Between Course Objectives and Graduation Requirements}%
+  \ifdefempty{\@SyllabusSupportNotes}{%
+    \ifdefempty{\@SyllabusGradIndicators}{%
+      \ifSyllabusFinalDoc\else
+        {\SyllabusBodySet 专业课填写本课程支撑的毕业要求指标点与支撑矩阵（H/M/L）；公共选修课写明不绑定单一专业毕业要求指标点矩阵。\par}%
+      \fi
+    }{}%
+  }{\@SyllabusSupportNotes}%
+  \ifdefempty{\@SyllabusGradIndicators}{}{%
+    \par\Needspace*{8\baselineskip}%
+    {\SyllabusBodySet\SyllabusParaNoIndent\centering
+      {\songtibf\szBody 本课程支撑的毕业要求指标点及具体内涵\par}%
+      {\normalfont\fontsize{10.5}{15}\selectfont The graduation requirement indicators supported by this course and their specific meanings\par}}%
+    \SyllabusTableLead
+    \begingroup\sztu@TablePreamble
+    \setlength{\tabcolsep}{4pt}%
+    \setlength{\IndSum}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}%
+    \setlength{\IndA}{\dimexpr 0.08\IndSum\relax}%
+    \setlength{\IndB}{\dimexpr 0.215\IndSum\relax}%
+    \setlength{\IndC}{\dimexpr\IndSum-\IndA-\IndB\relax}%
+    \begin{longtable}{|U{\IndA}|U{\IndB}|V{\IndC}|}%
+      \hline
+      \sztu@TblHeadLong{序号}{No.} &
+      \sztu@TblHeadLong{毕业要求指标点}{Graduation Requirements Indicators} &
+      \sztu@TblHeadLong{毕业要求指标点具体内容}{Specific Details of Indicators} \\ \hline
+      \endfirsthead
+      \hline
+      \sztu@TblHeadLong{序号}{No.} &
+      \sztu@TblHeadLong{毕业要求指标点}{Graduation Requirements Indicators} &
+      \sztu@TblHeadLong{毕业要求指标点具体内容}{Specific Details of Indicators} \\ \hline
+      \endhead
+      \hline
+      \endfoot
+      \hline
+      \endlastfoot
+      \@SyllabusGradIndicators
+    \end{longtable}%
+    \endgroup
+    \par\vspace{5pt}%
+  }%
+  \ifnum\value{sztu@supcols}>0\relax
+    \par\Needspace*{22\baselineskip}%
+    \noindent\begin{minipage}{\linewidth}
+    {\SyllabusBodySet\SyllabusParaNoIndent\centering
+      {\songtibf\szBody 细化课程目标与毕业要求的支撑关系\par}%
+      {\normalfont\fontsize{10.5}{15}\selectfont The relationship between course objectives and graduation requirements\par}}%
+    \par\vspace{4pt}\noindent
+    \begingroup
+    \renewcommand{\arraystretch}{1.0}%
+    \setlength{\extrarowheight}{0pt}%
+    \setlength{\tabcolsep}{3.5pt}%
+    \setlength{\SupFirstW}{3.0cm}%
+    \setlength{\SupRestSum}{\dimexpr\linewidth-\SupFirstW-\numexpr 2*\value{sztu@supcols}+2\relax\tabcolsep-\numexpr\value{sztu@supcols}+2\relax\arrayrulewidth\relax}%
+    \setlength{\SupColW}{\dimexpr\SupRestSum/\value{sztu@supcols}\relax}%
+    \setlength{\SupLastW}{\dimexpr\SupRestSum-\numexpr\value{sztu@supcols}-1\relax\SupColW\relax}%
+    \noindent
+    \begin{tabular}{|M{\SupFirstW}|*{\numexpr\value{sztu@supcols}-1\relax}{M{\SupColW}|}M{\SupLastW}|}%
+      \hline
+      \sztu@MatHeadPair{课程目标}{Objective} & \@SyllabusSupMatHead \\ \hline
+      \@SyllabusSupMatRows
+    \end{tabular}\par
+    \endgroup
+    \end{minipage}\par
+    \vspace{4pt}%
+    \ifdefempty{\MetaSupportLegendCN}{}{%
+      {\parindent=2em\parskip=0pt\szMatrixBody
+       \MetaSupportLegendCN\par
+       \ifdefempty{\MetaSupportLegendEN}{}{{\normalfont\szMatrixBody \MetaSupportLegendEN\par}}}%
+    }%
+  \fi
+}
+
+\endinput

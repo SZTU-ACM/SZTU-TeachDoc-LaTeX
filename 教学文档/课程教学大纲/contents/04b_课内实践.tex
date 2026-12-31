@@ -1,0 +1,44 @@
+%!TEX root = ../main.tex
+% ============================================================================
+% 04b_课内实践.tex —— 课内实验项目表、实验详述与课外实践说明
+% ============================================================================
+
+\SetInClassPracticeDetail{%
+\SyllabusPracticeHeading{1. 学生应掌握的实验技术及基本技能(Experimental Technique and Basic Skills)}
+\SyllabusItemList{掌握数值仿真环境的工程化配置与脚本编写规范，能够复现与保存完整实验参数；能够设计多组步长与扰动工况对比实验，定量评估模型精度与数值稳定性；能够利用观测数据完成参数辨识并绘制规范的误差分析图表。}
+
+\SyllabusPracticeHeading{2. 开设实验项目(Experiment Projects)}
+\begin{SyllabusExperimentTable}
+EX01 & 动态系统状态空间建模与数值仿真实验 & 验证性 & 必做 & 8 & 1 & 2026.09 & 支撑课程目标1、2 \\ \hline
+EX02 & 基于实测数据的参数辨识实验 & 设计性 & 必做 & 8 & 1 & 2026.09 & 支撑课程目标3 \\ \hline
+\end{SyllabusExperimentTable}
+
+\SyllabusProjectHeading{实验项目一：动态系统状态空间建模与数值仿真实验（Project 1: State-Space Modeling and Numerical Simulation）}
+\SyllabusLabelHeading{教学内容(Content)：}
+\SyllabusItemList{针对典型二阶阻尼系统建立状态空间方程并编写求解脚本；分别采用固定步长欧拉法与四阶龙格-库塔法开展多步长仿真；将仿真结果与理论解析解进行逐点误差比对。}
+\SyllabusLabelHeading{学习目标(Objective)：}
+\SyllabusItemList{掌握状态方程的程序化实现流程；能够通过误差曲线定量说明积分算法阶数与步长对数值稳定性的影响。}
+\SyllabusLabelHeading{开展形式（Form）/仪器设备（Apparatus）：}
+\SyllabusItemList{课内上机独立完成，使用计算机与数值仿真软件平台。}
+
+\SyllabusProjectHeading{实验项目二：基于实测数据的参数辨识实验（Project 2: Parameter Identification）}
+\SyllabusLabelHeading{教学内容(Content)：}
+\SyllabusItemList{导入含观测噪声的工程采集数据集，完成数据清洗与异常点标注；构建最小二乘参数辨识脚本并开展参数灵敏度分析；划分训练集与验证集评估参数优化前后的预测误差。}
+\SyllabusLabelHeading{学习目标(Objective)：}
+\SyllabusItemList{能够独立完成从原始数据到参数估计与模型校验的完整流程；学会识别欠拟合与过拟合现象并给出合理的物理误差解释。}
+\SyllabusLabelHeading{开展形式（Form）/仪器设备（Apparatus）：}
+\SyllabusItemList{课内上机独立完成，使用计算机与数值仿真软件平台。}
+
+\SyllabusPracticeHeading{3. 主要考核内容(Assessment Content)}
+\SyllabusItemList{模型与代码规范（40\%）：状态方程建立准确、脚本结构清晰、结果可稳定复现；实验分析与验证（40\%）：多工况对比充分、误差统计方法得当、图表标注完整；实验报告质量（20\%）：结论与数据一致，对异常现象与模型局限给出合理解释。}
+}
+
+\SetOffClassPracticeDetail{%
+\SyllabusProjectHeading{实践项目：工程系统建模专题报告（Project: Engineering System Modeling Report）}
+\SyllabusLabelHeading{教学内容(Content)：}
+\SyllabusItemList{自选典型工程子系统，完成机理建模、数值仿真与参数灵敏度分析，提交源码与报告。}
+\SyllabusLabelHeading{学习目标(Objective)：}
+\SyllabusItemList{综合运用课程建模、仿真与优化方法解决开放性工程问题，规范呈现分析与检验结论。}
+\SyllabusLabelHeading{开展形式（Form）：}
+\SyllabusItemList{课外独立完成，结课前通过课程平台提交源码包与专题报告。}
+}

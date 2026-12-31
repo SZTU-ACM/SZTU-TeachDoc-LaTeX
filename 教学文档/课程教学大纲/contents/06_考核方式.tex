@@ -1,0 +1,35 @@
+%!TEX root = ../main.tex
+% ============================================================================
+% 06_考核方式.tex —— 考核方式表与课程目标达成度计算矩阵
+% 说明：
+%   - 默认采用纵向考核方式表（\RenderGradingVertical）+ 课程目标达成度矩阵（\RenderAttainmentMatrix）；
+%   - 如需横向三列/五列/七列考核表，可使用 \SetGradeColumns{3|5|7} 与 \RenderGrading。
+% ============================================================================
+\SetGradeRemark{本课程总评成绩由平时成绩（50\%）与期末考试（50\%）构成，各环节均按百分制评定，考勤不单独计分。其中平时成绩包括随堂测验（10\%）、课内实验（25\%）与专题报告（15\%）；期末考试采用闭卷笔试或上机综合考核，满分为100分。}
+\SetGradeRemarkEN{The final grade consists of ongoing assessment (50\%) and the final exam (50\%), each evaluated on a 100-point scale, with attendance ungraded. Ongoing assessment comprises in-class quizzes (10\%), lab experiments (25\%), and a modeling project report (15\%). The final exam accounts for 50\% of the total grade.}
+
+\ClearVerticalGradeItems
+\AddVertGradeSpan{6}{\VertGradeCell{平时成绩}{Ongoing (50\%)}}{\VertGradeCell{随堂测验}{In-class Quiz}}{10\%}{阶段性概念辨析与核心模型推导测验，按标准答案评定得分。}{课程目标1、2}
+\AddVertGradeCont{\VertGradeCell{课内实验}{Lab Experiments}}{25\%}{依据两次必做实验的模型正确性、仿真分析与报告质量综合评分。}{课程目标1、2、3}
+\AddVertGradeEnd{\VertGradeCell{专题报告}{Project Report}}{15\%}{围绕开放工程对象完成建模、仿真源码与规范报告，按评分细则评定。}{课程目标3、4}
+\AddVertGradeSingle{\VertGradeCell{期末成绩}{Final (50\%)}}{\VertGradeCell{期末考试}{Final Exam}}{50\%}{综合考查建模推导、动态稳定性分析、参数优化与误差辨析能力。}{课程目标1、2、3、4}
+\SetGradeFormula{总评成绩 = 随堂测验成绩 $\times 10\%$ + 课内实验成绩 $\times 25\%$ + 专题报告成绩 $\times 15\%$ + 期末考试成绩 $\times 50\%$。}
+\RenderGradingVertical
+
+% --- 课程目标与考核环节分值权重及达成度计算矩阵 ---
+\SetAttainmentLead{%
+本课程通过随堂测验、课内实验、专题报告与期末考试四个考核环节支撑课程目标1至目标4的达成度评价，各环节对对应目标的权重分配及达成度计算公式如下表所示。%
+}{Course Objectives 1 through 4 are evaluated across four assessment components: in-class quizzes, lab experiments, the modeling project report, and the final exam. The weight distribution and attainment formulas are detailed below.}
+
+\SetAttainmentColsFour{随堂测验}{In-class Quiz}{课内实验}{Lab Experiments}{专题报告}{Project Report}{期末考试}{Final Exam}
+\ClearAttainmentRows
+\AddAttainmentRowFour{课程目标1}{Objective 1}{5\%}{5\%}{—}{15\%}{25\%}{$A_1=(5s_{1,1}+5s_{2,1}+15s_{4,1})/25$}
+\AddAttainmentRowFour{课程目标2}{Objective 2}{5\%}{10\%}{—}{15\%}{30\%}{$A_2=(5s_{1,2}+10s_{2,2}+15s_{4,2})/30$}
+\AddAttainmentRowFour{课程目标3}{Objective 3}{—}{10\%}{10\%}{15\%}{35\%}{$A_3=(10s_{2,3}+10s_{3,3}+15s_{4,3})/35$}
+\AddAttainmentRowFour{课程目标4}{Objective 4}{—}{—}{5\%}{5\%}{10\%}{$A_4=(5s_{3,4}+5s_{4,4})/10$}
+\SetAttainmentFooterFour{合计}{Total}{10\%}{25\%}{15\%}{50\%}{100\%}{总达成度 $A=\sum_{k=1}^{4} w_k A_k$}
+
+\SetAttainmentMethod{%
+说明：表中 $s_{i,k}\in[0,1]$ 表示第 $i$ 项考核环节中对应课程目标 $k$ 的班级平均得分率（$i=1,2,3,4$ 依次对应随堂测验、课内实验、专题报告与期末考试），$w_k$ 为课程目标 $k$ 的总权重。课程目标达成度期望阈值设为 $0.65$，任一目标低于阈值时作为下一轮教学持续改进重点。%
+}{Note: $s_{i,k}\in[0,1]$ denotes the class average score ratio of assessment component $i$ ($i=1,2,3,4$ for quizzes, labs, project report, and final exam) mapped to Objective $k$, and $w_k$ is the total weight of Objective $k$. The target attainment threshold is $0.65$; any objective below this threshold triggers targeted continuous improvement in the next offering.}
+\RenderAttainmentMatrix

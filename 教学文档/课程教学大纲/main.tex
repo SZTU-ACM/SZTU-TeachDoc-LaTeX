@@ -1,0 +1,23 @@
+\makeatletter
+\IfFileExists{sztu-syllabus.sty}{}{\def\input@path{{../../template/}{./}}}
+\makeatother
+\documentclass[12pt]{article}
+\usepackage{sztu-syllabus}
+
+% 成品模式：隐藏模板占位提示；如需显示空白模板说明，改为 \SyllabusTemplateMode
+\SyllabusFinalMode
+% 节标题中文前缀（一、二、……）；如需仅显示“课程基本信息(I Course Information)”，注释下一行
+\EnableZhSectionPrefix
+\brokenpenalty=10000
+
+\begin{document}
+\input{contents/00_课程信息.tex}
+\input{contents/01_封面.tex}
+\input{contents/02_课程基本信息.tex}
+\input{contents/03_阅读材料.tex}
+\input{contents/04_教学内容与学习目标.tex}
+\input{contents/02b_教学目标.tex}
+\input{contents/05_教学进度.tex}
+\input{contents/06_考核方式.tex}
+\input{contents/07_支撑关系.tex}
+\end{document}
