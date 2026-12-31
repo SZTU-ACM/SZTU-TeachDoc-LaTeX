@@ -1,0 +1,144 @@
+%% ============================================================================
+%% sztu-fonts.sty — 深圳技术大学教学与教务文档 LaTeX 共享字库加载宏包
+%% ----------------------------------------------------------------------------
+%% 职责：统一解析共享字体目录（template/fonts/），为仓库内全部文档模板提供
+%%       宋体、楷体、黑体、仿宋与西文衬线字体，避免依赖宿主机系统字体。
+%% 开源协议：MIT License (Copyright (c) 2026 SZTU-ACM)
+%% ============================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sztu-fonts}[2026/12/31 SZTU Shared Font Loader]
+
+\RequirePackage{iftex}
+\RequireXeTeX
+\RequirePackage{etoolbox}
+\RequirePackage{fontspec}
+\@ifpackageloaded{ctex}{}{\RequirePackage[UTF8,scheme=plain,fontset=none]{ctex}}
+
+% 自动定位共享字体目录（优先级：\sztuFontPathOverride > 仓库 template/fonts/ > 同级 fonts/）
+\def\sztu@fontdir{}
+\newcommand{\sztu@tryfontdir}[1]{%
+  \ifdefempty{\sztu@fontdir}{%
+    \IfFileExists{#1simsun.ttc}{\edef\sztu@fontdir{#1}}{%
+      \IfFileExists{#1FandolSong-Regular.otf}{\edef\sztu@fontdir{#1}}{}%
+    }%
+  }{}%
+}
+
+\ifdef{\sztuFontPathOverride}{\sztu@tryfontdir{\sztuFontPathOverride}}{}
+\sztu@tryfontdir{../../template/fonts/}
+\sztu@tryfontdir{../template/fonts/}
+\sztu@tryfontdir{template/fonts/}
+\sztu@tryfontdir{fonts/}
+
+\defaultfontfeatures{Ligatures=TeX}
+
+% 1. 西文衬线字体（若字体目录含 times.ttf 则优先使用，否则使用内置 TeX Gyre Termes）
+\ifdefempty{\sztu@fontdir}{%
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont={texgyretermes-bold.otf},
+    ItalicFont={texgyretermes-italic.otf},
+    BoldItalicFont={texgyretermes-bolditalic.otf},
+  ]%
+}{%
+  \IfFileExists{\sztu@fontdir times.ttf}{%
+    \setmainfont{times.ttf}[
+      Path=\sztu@fontdir,
+      BoldFont={timesbd.ttf},
+      ItalicFont={timesi.ttf},
+      BoldItalicFont={timesbi.ttf},
+      BoldFeatures={Path=\sztu@fontdir},
+      ItalicFeatures={Path=\sztu@fontdir},
+      BoldItalicFeatures={Path=\sztu@fontdir},
+    ]%
+  }{%
+    \setmainfont{texgyretermes-regular.otf}[
+      Path=\sztu@fontdir,
+      BoldFont={texgyretermes-bold.otf},
+      ItalicFont={texgyretermes-italic.otf},
+      BoldItalicFont={texgyretermes-bolditalic.otf},
+      BoldFeatures={Path=\sztu@fontdir},
+      ItalicFeatures={Path=\sztu@fontdir},
+      BoldItalicFeatures={Path=\sztu@fontdir},
+    ]%
+  }%
+}
+
+% 2. 中文宋体（主字族）
+\ifdefempty{\sztu@fontdir}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+  \setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
+}{%
+  \IfFileExists{\sztu@fontdir simsun.ttc}{%
+    \setCJKmainfont{simsun.ttc}[Path=\sztu@fontdir, AutoFakeBold=2]%
+    \setCJKfamilyfont{zhsong}{simsun.ttc}[Path=\sztu@fontdir, AutoFakeBold=2]%
+  }{%
+    \setCJKmainfont{FandolSong-Regular.otf}[
+      Path=\sztu@fontdir,
+      BoldFont={FandolSong-Bold.otf},
+      BoldFeatures={Path=\sztu@fontdir},
+    ]%
+    \setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[
+      Path=\sztu@fontdir,
+      BoldFont={FandolSong-Bold.otf},
+      BoldFeatures={Path=\sztu@fontdir},
+    ]%
+  }%
+}
+
+% 3. 中文楷体
+\ifdefempty{\sztu@fontdir}{%
+  \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}%
+  \setCJKfamilyfont{zhkaibf}{FandolKai-Regular.otf}[AutoFakeBold=2.5]%
+}{%
+  \IfFileExists{\sztu@fontdir simkai.ttf}{%
+    \setCJKfamilyfont{zhkai}{simkai.ttf}[Path=\sztu@fontdir]%
+    \setCJKfamilyfont{zhkaibf}{simkai.ttf}[Path=\sztu@fontdir, AutoFakeBold=2.5]%
+  }{%
+    \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}[Path=\sztu@fontdir]%
+    \setCJKfamilyfont{zhkaibf}{FandolKai-Regular.otf}[Path=\sztu@fontdir, AutoFakeBold=2.5]%
+  }%
+}
+
+% 4. 中文黑体
+\ifdefempty{\sztu@fontdir}{%
+  \setCJKfamilyfont{zhhei}{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+  \setCJKfamilyfont{zhheibf}{FandolHei-Bold.otf}[AutoFakeBold=1.5]%
+}{%
+  \IfFileExists{\sztu@fontdir simhei.ttf}{%
+    \setCJKfamilyfont{zhhei}{simhei.ttf}[Path=\sztu@fontdir, AutoFakeBold=2]%
+    \setCJKfamilyfont{zhheibf}{simhei.ttf}[Path=\sztu@fontdir, AutoFakeBold=2.5]%
+  }{%
+    \setCJKfamilyfont{zhhei}{FandolHei-Regular.otf}[
+      Path=\sztu@fontdir,
+      BoldFont={FandolHei-Bold.otf},
+      BoldFeatures={Path=\sztu@fontdir},
+    ]%
+    \setCJKfamilyfont{zhheibf}{FandolHei-Bold.otf}[Path=\sztu@fontdir, AutoFakeBold=1.5]%
+  }%
+}
+
+% 5. 中文仿宋
+\ifdefempty{\sztu@fontdir}{%
+  \setCJKfamilyfont{zhfang}{FandolFang-Regular.otf}[AutoFakeBold=2]%
+  \setCJKfamilyfont{zhfangbf}{FandolFang-Regular.otf}[AutoFakeBold=2.5]%
+}{%
+  \IfFileExists{\sztu@fontdir simfang.ttf}{%
+    \setCJKfamilyfont{zhfang}{simfang.ttf}[Path=\sztu@fontdir, AutoFakeBold=2]%
+    \setCJKfamilyfont{zhfangbf}{simfang.ttf}[Path=\sztu@fontdir, AutoFakeBold=2.5]%
+  }{%
+    \setCJKfamilyfont{zhfang}{FandolFang-Regular.otf}[Path=\sztu@fontdir, AutoFakeBold=2]%
+    \setCJKfamilyfont{zhfangbf}{FandolFang-Regular.otf}[Path=\sztu@fontdir, AutoFakeBold=2.5]%
+  }%
+}
+
+\providecommand{\songti}{\CJKfamily{zhsong}}
+\providecommand{\songtibf}{\CJKfamily{zhsong}\bfseries}
+\providecommand{\kaishu}{\CJKfamily{zhkai}}
+\providecommand{\kaishubf}{\CJKfamily{zhkaibf}\bfseries}
+\providecommand{\heiti}{\CJKfamily{zhhei}}
+\providecommand{\heitibf}{\CJKfamily{zhheibf}\bfseries}
+\providecommand{\fangsong}{\CJKfamily{zhfang}}
+\providecommand{\fangsongbf}{\CJKfamily{zhfangbf}\bfseries}
+
+\endinput

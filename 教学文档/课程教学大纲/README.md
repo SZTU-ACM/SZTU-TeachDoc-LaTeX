@@ -1,6 +1,6 @@
 # 课程教学大纲 LaTeX 模板
 
-本目录提供深圳技术大学《课程教学大纲》的标准 LaTeX 模板，底层样式位于 [`../../template/sztu-syllabus.sty`](../../template/sztu-syllabus.sty)，支持封面、课程基本信息、阅读材料、教学内容与课内实践（含八列实验项目表）、分维度教学目标、四/五/六列教学进度表、纵向与横向考核方式表、课程目标达成度计算矩阵及毕业要求指标点支撑矩阵。
+本目录提供深圳技术大学《课程教学大纲》的标准 LaTeX 模板，底层样式位于 [`../../template/sztu-syllabus.sty`](../../template/sztu-syllabus.sty)，字体由共享字库宏包 [`../../template/sztu-fonts.sty`](../../template/sztu-fonts.sty) 从 [`../../template/fonts/`](../../template/fonts/) 统一加载（不依赖系统字体）。模板支持封面、课程基本信息、阅读材料、教学内容与课内实践（含八列实验项目表）、分维度教学目标、四/五/六列教学进度表、纵向与横向考核方式表、课程目标达成度计算矩阵及毕业要求指标点支撑矩阵。
 
 ## 文件分工
 

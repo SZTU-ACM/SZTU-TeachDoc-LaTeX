@@ -37,87 +37,40 @@
 \newcommand{\SyllabusFinalMode}{\SyllabusFinalDoctrue}
 \newcommand{\SyllabusTemplateMode}{\SyllabusFinalDocfalse}
 
-% 跨平台字体自动加载：
-% 1. 优先使用 \sztuFontPathOverride 或同级 fonts/ 目录下的字体文件；
-% 2. 其次匹配系统字库（Windows 宋体/楷体/Times New Roman，macOS 宋体/楷体）；
-% 3. 缺省回退至 TeX Live 内置开源字库（FandolSong / FandolKai / TeX Gyre Termes）。
-\ifdef{\sztuFontPathOverride}{\edef\sztuFontPathExp{\sztuFontPathOverride}}{\edef\sztuFontPathExp{fonts/}}
-
-\defaultfontfeatures{Ligatures=TeX}
-\IfFileExists{\sztuFontPathExp times.ttf}{%
-  \setmainfont{times.ttf}[
-    Path=\sztuFontPathExp,
-    BoldFont={timesbd.ttf},
-    ItalicFont={timesi.ttf},
-    BoldItalicFont={timesbi.ttf},
-    BoldFeatures={Path=\sztuFontPathExp},
-    ItalicFeatures={Path=\sztuFontPathExp},
-    BoldItalicFeatures={Path=\sztuFontPathExp},
-  ]%
+% 统一调用共享字库宏包（优先加载 template/fonts/ 内置字库，不依赖宿主机系统字体）；
+% 单独拷贝 sztu-syllabus.sty 至外部课程目录时亦保留同口径内置回退。
+\IfFileExists{sztu-fonts.sty}{%
+  \RequirePackage{sztu-fonts}%
 }{%
-  \IfFontExistsTF{Times New Roman}{%
-    \setmainfont{Times New Roman}%
+  \ifdef{\sztuFontPathOverride}{\edef\sztuFontPathExp{\sztuFontPathOverride}}{\edef\sztuFontPathExp{fonts/}}%
+  \defaultfontfeatures{Ligatures=TeX}%
+  \IfFileExists{\sztuFontPathExp times.ttf}{%
+    \setmainfont{times.ttf}[
+      Path=\sztuFontPathExp,
+      BoldFont={timesbd.ttf}, ItalicFont={timesi.ttf}, BoldItalicFont={timesbi.ttf},
+      BoldFeatures={Path=\sztuFontPathExp}, ItalicFeatures={Path=\sztuFontPathExp}, BoldItalicFeatures={Path=\sztuFontPathExp},
+    ]%
   }{%
-    \IfFontExistsTF{TeX Gyre Termes}{%
-      \setmainfont{TeX Gyre Termes}%
-    }{%
-      \IfFontExistsTF{texgyretermes-regular.otf}{%
-        \setmainfont{texgyretermes-regular.otf}[
-          BoldFont={texgyretermes-bold.otf},
-          ItalicFont={texgyretermes-italic.otf},
-          BoldItalicFont={texgyretermes-bolditalic.otf},
-        ]%
-      }{%
-        \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{}%
-      }%
-    }%
+    \setmainfont{texgyretermes-regular.otf}[
+      BoldFont={texgyretermes-bold.otf}, ItalicFont={texgyretermes-italic.otf}, BoldItalicFont={texgyretermes-bolditalic.otf},
+    ]%
   }%
-}
-
-\IfFileExists{\sztuFontPathExp simsun.ttc}{%
-  \setCJKmainfont{simsun.ttc}[Path=\sztuFontPathExp, AutoFakeBold=2]%
-}{%
-  \IfFontExistsTF{SimSun}{%
-    \setCJKmainfont{SimSun}[AutoFakeBold=2]%
+  \IfFileExists{\sztuFontPathExp simsun.ttc}{%
+    \setCJKmainfont{simsun.ttc}[Path=\sztuFontPathExp, AutoFakeBold=2]%
   }{%
-    \IfFontExistsTF{Songti SC}{%
-      \setCJKmainfont{Songti SC}[AutoFakeBold=2]%
-    }{%
-      \IfFontExistsTF{STSong}{%
-        \setCJKmainfont{STSong}[AutoFakeBold=2]%
-      }{%
-        \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
-      }%
-    }%
+    \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]%
   }%
-}
-
-\IfFileExists{\sztuFontPathExp simkai.ttf}{%
-  \setCJKfamilyfont{zhkai}{simkai.ttf}[Path=\sztuFontPathExp]%
-  \setCJKfamilyfont{zhkaibf}{simkai.ttf}[Path=\sztuFontPathExp, AutoFakeBold=2.5]%
-}{%
-  \IfFontExistsTF{KaiTi}{%
-    \setCJKfamilyfont{zhkai}{KaiTi}%
-    \setCJKfamilyfont{zhkaibf}{KaiTi}[AutoFakeBold=2.5]%
+  \IfFileExists{\sztuFontPathExp simkai.ttf}{%
+    \setCJKfamilyfont{zhkai}{simkai.ttf}[Path=\sztuFontPathExp]%
+    \setCJKfamilyfont{zhkaibf}{simkai.ttf}[Path=\sztuFontPathExp, AutoFakeBold=2.5]%
   }{%
-    \IfFontExistsTF{Kaiti SC}{%
-      \setCJKfamilyfont{zhkai}{Kaiti SC}%
-      \setCJKfamilyfont{zhkaibf}{Kaiti SC}[AutoFakeBold=2.5]%
-    }{%
-      \IfFontExistsTF{STKaiti}{%
-        \setCJKfamilyfont{zhkai}{STKaiti}%
-        \setCJKfamilyfont{zhkaibf}{STKaiti}[AutoFakeBold=2.5]%
-      }{%
-        \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}%
-        \setCJKfamilyfont{zhkaibf}{FandolKai-Regular.otf}[AutoFakeBold=2.5]%
-      }%
-    }%
+    \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}%
+    \setCJKfamilyfont{zhkaibf}{FandolKai-Regular.otf}[AutoFakeBold=2.5]%
   }%
+  \providecommand{\kaishu}{\CJKfamily{zhkai}}%
+  \providecommand{\kaishubf}{\CJKfamily{zhkaibf}\bfseries}%
+  \providecommand{\songtibf}{\bfseries}%
 }
-
-\newcommand{\kaishu}{\CJKfamily{zhkai}}
-\newcommand{\kaishubf}{\CJKfamily{zhkaibf}\bfseries}
-\newcommand{\songtibf}{\bfseries}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}

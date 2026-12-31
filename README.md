@@ -44,8 +44,10 @@ SZTU-TeachDoc-LaTeX/
 ├── 教研课题/                         # 教改项目申请书、结题报告等（预留分类）
 ├── 学生工作/                         # 助教与勤工助学记录、学生事务申请表等（预留分类）
 ├── 汇报演示/                         # 教学与院系专题 Beamer 幻灯片（预留分类）
-├── template/                         # 公共宏包（.sty/.cls）、校徽素材与官方参考模板
+├── template/                         # 公共宏包（.sty/.cls）、共享字库、校徽素材与官方参考模板
+│   ├── sztu-fonts.sty                # 全仓库模板共享字库加载宏包
 │   ├── sztu-syllabus.sty             # 课程教学大纲样式宏包
+│   ├── fonts/                        # 共享开源字库目录（宋/楷/黑/仿 + TeX Gyre Termes）
 │   ├── assets/                       # 校徽图形与示例预览图
 │   └── official_documents/           # 学校官方参考模板文档
 └── tools/                            # 跨平台编译、清理、VS Code 初始化与 Overleaf 打包脚本
@@ -55,7 +57,7 @@ SZTU-TeachDoc-LaTeX/
 | :--- | :--- | :---: |
 | `<类别>/<模板名>/contents/*.tex` | 文档元数据、章节正文与表格数据 | **用户编辑** |
 | `<类别>/<模板名>/main.tex` | 单份文档编译入口与模式开关 | 按需调整 |
-| `template/` | 公共样式宏包、校徽素材与参考文档 | 保持原样 |
+| `template/` | 公共样式宏包、共享字库、校徽素材与参考文档 | 保持原样 |
 | `tools/` | 跨平台辅助脚本（提供 `.bat` 与 `.sh` 双版本） | 保持原样 |
 
 ## 模板清单
@@ -69,7 +71,7 @@ SZTU-TeachDoc-LaTeX/
 
 ## 三步上手
 
-1. **准备编译环境**：安装 2022 年及以后版本的 [TeX Live](https://www.tug.org/texlive/)（Windows / Linux，国内可通过[清华大学镜像站](https://mirrors.tuna.tsinghua.edu.cn/CTAN/systems/texlive/Images/)下载 `texlive.iso`）或 [MacTeX](https://www.tug.org/mactex/)（macOS），或直接使用 Overleaf 在线编译。宏包优先匹配系统宋体、楷体与 Times New Roman；Linux 与 Overleaf 环境自动回退至 TeX Live 内置的 Fandol 宋体/楷体与 TeX Gyre Termes。
+1. **准备编译环境**：安装 2022 年及以后版本的 [TeX Live](https://www.tug.org/texlive/)（Windows / Linux，国内可通过[清华大学镜像站](https://mirrors.tuna.tsinghua.edu.cn/CTAN/systems/texlive/Images/)下载 `texlive.iso`）或 [MacTeX](https://www.tug.org/mactex/)（macOS），或直接使用 Overleaf 在线编译。仓库自带共享字库目录 [`template/fonts/`](template/fonts/)，全部模板统一按相对路径加载内置开源字库（Fandol 宋/楷/黑/仿与 TeX Gyre Termes），不依赖操作系统预装字体，四端编译结果一致。
 2. **填写课程内容**：进入 [`教学文档/课程教学大纲/contents/`](教学文档/课程教学大纲/contents/)，按序编辑 `00_课程信息.tex` 及各节内容文件（详细命令说明见[《课程教学大纲模板说明》](教学文档/课程教学大纲/README.md)）。
 3. **编译生成 PDF**：在仓库根目录运行构建脚本，或在编辑器中直接编译 `main.tex` 生成 `main.pdf`。
 
@@ -129,14 +131,14 @@ bash tools/clean.sh                       # 清理全部编译中间文件（保
 \SetCourseCode{XX00001}
 \SetCourseName{工程系统建模与仿真导论}
 \SetUnit{示例学院}
-\SetDraft{张明}
-\SetReview{李华}
+\SetDraft{郭小侠}
+\SetReview{郭大侠}
 \SetApproval{}
 \SetDraftDate{2026}{9}{1}
 ```
 
-- **字库路径覆盖**：若本机或项目目录备有独立字库文件（`simsun.ttc`、`simkai.ttf`、`times.ttf` 等），在 `\usepackage{sztu-syllabus}` 之前定义 `\def\sztuFontPathOverride{fonts/}` 即可优先加载。
-- **独立目录拷贝使用**：可将 `教学文档/课程教学大纲/` 复制到独立课程目录，并将 `template/sztu-syllabus.sty` 一并置于同级目录，无需改动 `main.tex` 即可独立编译。
+- **字库路径覆盖**：仓库默认由 [`template/sztu-fonts.sty`](template/sztu-fonts.sty) 直接加载 [`template/fonts/`](template/fonts/) 内置开源字库。如需优先使用本机自备的 `simsun.ttc`、`simkai.ttf`、`simhei.ttf`、`simfang.ttf`、`times*.ttf` 等字库文件，可将其放入 `template/fonts/`，或在 `\usepackage{sztu-syllabus}` 之前定义 `\def\sztuFontPathOverride{fonts/}`。
+- **独立目录拷贝使用**：可将 `教学文档/课程教学大纲/` 复制到独立课程目录，并将 `template/sztu-syllabus.sty`、`template/sztu-fonts.sty` 及 `template/fonts/` 一并置于同级目录（子目录名为 `fonts/`），无需改动 `main.tex` 即可独立编译。
 
 ## 问题反馈
 
@@ -147,4 +149,5 @@ bash tools/clean.sh                       # 清理全部编译中间文件（保
 ## 开源许可与版权说明
 
 - **模板源码许可**：本仓库样式宏包（`template/*.sty`、`template/*.cls`）、示例 `.tex` 源文件及构建脚本基于 [MIT License](LICENSE) 发布，使用者可自由修改并用于教学与教务文档排版，编译生成的 PDF 不受协议条款限制。
+- **内置开源字库许可**：`template/fonts/` 随附的 Fandol 字体（宋体、楷体、黑体、仿宋）依 [GPLv3 + Font Exception](https://ctan.org/pkg/fandol) 协议分发；TeX Gyre Termes 字体依 [GUST Font License](https://www.gust.org.pl/projects/e-foundry/licenses) 协议分发。
 - **校徽与官方参考文档**：深圳技术大学校徽图形（`template/assets/sztu.png`）与官方参考文档（`template/official_documents/`）的知识产权归深圳技术大学所有，仅限本校师生在教学与教务相关活动中使用，不纳入 MIT 许可协议再授权范围。
